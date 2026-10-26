@@ -3,8 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Glint.Services;
 using Drawing = System.Drawing;
@@ -30,10 +28,6 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         base.OnStartup(e);
-
-        // Ekran kartı yerine işlemciyle çiz. Saydam pencerede GPU her karede görüntüyü geri okumak zorunda;
-        // ölçümde işlemciyle çizim hem animasyonlarda daha az CPU harcadı hem ~35 MB daha az bellek kullandı.
-        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         // Kurulu kopya çalışıyorsa "Windows ile başlat" kaydını bu kopyaya yönlendir (eski geliştirme yolunu göstermesin)
         if (AppInfo.IsInstalled && StartupService.IsEnabled) StartupService.SetEnabled(true);
