@@ -9,6 +9,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\TopDock.ico</ApplicationIcon>
     <AssemblyName>TopDock</AssemblyName>
     <RootNamespace>TopDock</RootNamespace>
     <!-- Kendi Main'imiz: hook modunda WPF'i hiç başlatmadan çıkar -->
@@ -17,5 +18,10 @@
     <!-- WPF uygulaması: DPI ayarı manifest'te olmalı; WinForms analizörünün önerisi burada geçerli değil -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tepsi ve ayarlar penceresi aynı ikonu kaynaktan okur -->
+    <Resource Include="Assets\TopDock.ico" />
+  </ItemGroup>
 
 </Project>

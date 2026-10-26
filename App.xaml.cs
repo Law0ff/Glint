@@ -97,7 +97,7 @@ public partial class App : Application
 
         _tray = new Forms.NotifyIcon
         {
-            Icon = CreateIcon(),
+            Icon = LoadTrayIcon(),
             Text = "TopDock",
             ContextMenuStrip = menu,
             Visible = true,
@@ -114,30 +114,11 @@ public partial class App : Application
         Process.Start(new ProcessStartInfo(SettingsService.Folder) { UseShellExecute = true });
     }
 
-    // Tepsi ikonu: koyu bir kapsül ve yeşil nokta. Ayrı bir .ico dosyasına gerek kalmasın diye çizilir.
-    static Drawing.Icon CreateIcon()
+    // Tepsi ikonu: uygulama ikonunun ekran ölçeğine uygun küçük boyutu
+    static Drawing.Icon LoadTrayIcon()
     {
-        using var bitmap = new Drawing.Bitmap(32, 32);
-        using (var g = Drawing.Graphics.FromImage(bitmap))
-        {
-            g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            g.Clear(Drawing.Color.Transparent);
-
-            var rect = new Drawing.RectangleF(2, 9, 28, 14);
-            float d = rect.Height;
-            using var path = new Drawing.Drawing2D.GraphicsPath();
-            path.AddArc(rect.X, rect.Y, d, d, 90, 180);
-            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 180);
-            path.CloseFigure();
-
-            using var fill = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 18, 18, 20));
-            using var pen = new Drawing.Pen(Drawing.Color.FromArgb(235, 255, 255, 255), 2f);
-            using var dot = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 50, 215, 75));
-            g.FillPath(fill, path);
-            g.DrawPath(pen, path);
-            g.FillEllipse(dot, 20, 13, 6, 6);
-        }
-        return Drawing.Icon.FromHandle(bitmap.GetHicon());
+        using var stream = GetResourceStream(new Uri("pack://application:,,,/Assets/TopDock.ico")).Stream;
+        return new Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
     }
 
     void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

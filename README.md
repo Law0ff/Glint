@@ -1,3 +1,5 @@
+<p align="center"><img src="Assets/logo.png" width="128" alt="TopDock icon"></p>
+
 # TopDock
 
 **A Dynamic Island–style dock for Windows.** TopDock lives at the top-center of your screen as a small black pill.
