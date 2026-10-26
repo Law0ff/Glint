@@ -40,6 +40,7 @@ Inspired by [CoolDock](https://cooldock.app/) for macOS. Built with C# / WPF on 
 
 **Quality of life**
 - Hides itself in fullscreen games and videos · multi-monitor (pick the screen) · optional "reserve space" so maximized windows start below the pill · settings window · tray icon · start with Windows.
+- **Lightweight:** idle it uses well under 1% of a single CPU core and ~60 MB of private memory, and never touches the GPU. The panel isn't drawn at all while it's closed, and background checks only run when something actually changed.
 
 ## Privacy & how it works
 
@@ -123,6 +124,7 @@ bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan 
 - **Bildirimler:** Slack, WhatsApp, Discord, Teams, Telegram, Mail (masaüstü ve web sürümleri) · bilgisayardaki tüm Claude Code oturumları (terminal ve VS Code) · commit/push efekti ve çalıştığın repoya GitHub'dan gelen commit'ler · kulaklık bağlanınca (Bluetooth pil yüzdesiyle).
 - **Odak modu:** Pomodoro odak süresinde bildirimler susar, bitince özet gelir.
 - **Diğer:** ses göstergesi ve kapsülde tekerlekle ses ayarı · tam ekran oyun/videoda gizlenme · çoklu monitör · ekranın üstünden yer ayırma · ayarlar penceresi · Windows ile başlatma.
+- **Hafif:** boşta tek bir işlemci çekirdeğinin %1'inden çok daha azını ve ~60 MB bellek kullanır, ekran kartına hiç dokunmaz. Panel kapalıyken hiç çizilmez; arka plan kontrolleri sadece bir şey değiştiğinde çalışır.
 
 ### Gizlilik
 Her şey bilgisayarında çalışır; telemetri ve hesap yok. Bildirimler Windows'un yerel bildirim kaydından okunur

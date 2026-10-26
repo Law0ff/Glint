@@ -166,7 +166,7 @@
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="git-incoming" Click="Toggle_Click">
                         <StackPanel>
                             <TextBlock Text="GitHub'dan yeni commit gelince haber ver"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Sadece şu an çalıştığın repo ve dal; ~1,5 dakikada bir arka planda kontrol edilir (git fetch, dosyalarına dokunmaz)"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Sadece şu an çalıştığın repo ve dal; ~3 dakikada bir arka planda kontrol edilir (git fetch, dosyalarına dokunmaz)"/>
                         </StackPanel>
                     </CheckBox>
                     <TextBlock x:Name="ActiveRepoText" Style="{StaticResource Hint}" Margin="0,2,0,10"/>

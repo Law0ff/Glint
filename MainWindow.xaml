@@ -3,14 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:w="clr-namespace:Glint.Widgets"
         Title="Glint"
-        Width="1140" Height="470"
+        Width="1140" Height="140"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
         WindowStartupLocation="Manual" Left="0" Top="0"
         FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
-    <!-- Pencere görünmez ve büyük; sadece "ada" çizilir. Saydam pikseller tıklamayı alttaki pencereye geçirir. -->
+    <!-- Pencere görünmez; sadece "ada" çizilir. Saydam pikseller tıklamayı alttaki pencereye geçirir.
+         Kapsül kapalıyken alçak ve panel gizli, panel açılırken tam boy (bkz. SetCompactWindow). -->
     <Grid x:Name="Root">
 
         <!-- Gölge katmanı (yazıların bulanıklaşmaması için adadan ayrı); kapsül saydamken gizlenir -->
@@ -97,7 +98,7 @@
                  Böylece ada büyürken içerik kaymaz/titremez, sadece ortaya çıkar. -->
             <Grid x:Name="ExpandedContent" Width="900" Height="324"
                   HorizontalAlignment="Center" VerticalAlignment="Top"
-                  Opacity="0" IsHitTestVisible="False">
+                  Opacity="0" IsHitTestVisible="False" Visibility="Hidden">
                 <Grid.Clip>
                     <RectangleGeometry x:Name="ExpandedClip" RadiusX="17" RadiusY="17"/>
                 </Grid.Clip>

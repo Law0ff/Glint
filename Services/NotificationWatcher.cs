@@ -35,9 +35,13 @@ public sealed class NotificationWatcher
         "SELECT n.ArrivalTime, h.PrimaryId, CAST(n.Payload AS TEXT) FROM Notification n " +
         "JOIN NotificationHandler h ON n.HandlerId = h.RecordId WHERE n.Type = 'toast' ";
 
+    static readonly string WalPath = DatabasePath + "-wal";
+
     long _lastSeen = -1;
     long _lastSlackArrival = -1;
     bool _busy;
+    (long, long, long) _stamp;
+    DateTime _lastQueryUtc;
 
     public AppNotification? LatestSlack { get; private set; }
 
@@ -52,12 +56,20 @@ public sealed class NotificationWatcher
     public async void Refresh()
     {
         if (_busy) return;
+
+        // Veritabanı değişmediyse sorgulama (Windows yeni bildirimi -wal dosyasına yazar).
+        // Dosya zamanına körü körüne güvenmemek için yarım dakikada bir yine de bakılır.
+        var stamp = ChangeStamp();
+        if (_lastSeen >= 0 && stamp == _stamp && DateTime.UtcNow - _lastQueryUtc < TimeSpan.FromSeconds(30)) return;
+
         _busy = true;
         try
         {
             bool firstRun = _lastSeen < 0;
             var result = await Task.Run(() => Poll(_lastSeen));
             _lastSeen = result.LastSeen;
+            _stamp = stamp;
+            _lastQueryUtc = DateTime.UtcNow;
 
             long slackArrival = result.LatestSlack?.ArrivalTicks ?? 0;
             if (slackArrival != _lastSlackArrival)
@@ -78,6 +90,20 @@ public sealed class NotificationWatcher
         finally
         {
             _busy = false;
+        }
+    }
+
+    static (long, long, long) ChangeStamp()
+    {
+        try
+        {
+            var wal = new FileInfo(WalPath);
+            return (File.GetLastWriteTimeUtc(DatabasePath).Ticks,
+                wal.Exists ? wal.LastWriteTimeUtc.Ticks : 0, wal.Exists ? wal.Length : 0);
+        }
+        catch
+        {
+            return default;
         }
     }
 

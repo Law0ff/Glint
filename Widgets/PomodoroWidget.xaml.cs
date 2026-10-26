@@ -12,7 +12,11 @@ public partial class PomodoroWidget : UserControl
 
     PomodoroTimer? _timer;
 
-    public PomodoroWidget() => InitializeComponent();
+    public PomodoroWidget()
+    {
+        InitializeComponent();
+        IsVisibleChanged += (_, _) => Render(); // panel açılınca güncel hale gelsin
+    }
 
     public void Attach(PomodoroTimer timer)
     {
@@ -23,7 +27,8 @@ public partial class PomodoroWidget : UserControl
 
     void Render()
     {
-        if (_timer == null) return;
+        // Panel kapalıyken görünmez halkayı saniyede 4 kez yeniden çizmeye gerek yok
+        if (_timer == null || !IsVisible) return;
 
         bool focus = _timer.Phase == PomodoroPhase.Focus;
         TimeText.Text = PomodoroTimer.Format(_timer.Remaining);

@@ -36,6 +36,10 @@ public partial class MainWindow : Window
     const double UnreadGlowOpacity = 0.85;
     const double VolumePillGap = 10; // ada ile sağdaki ses kapsülü arası
 
+    // Saydam pencere her animasyon karesinde baştan sona yeniden çizilir (ör. müzik çalarken equalizer).
+    // Kapsül, balon ve ses göstergesi üstteki 140 px'e sığar; tam boy sadece panel açıkken gerekir.
+    const double CompactWindowHeight = 140, FullWindowHeight = 470;
+
     static readonly Color IslandColor = Color.FromRgb(0x05, 0x05, 0x06);
     static readonly Color[] ClaudeColors = HexColors("#D97757", "#F0A27E", "#C15F3C", "#E8A87C");
     static readonly ImageSource ClaudeIcon = CreateClaudeIcon();
@@ -97,6 +101,7 @@ public partial class MainWindow : Window
     readonly DispatcherTimer _shellWatch = new() { Interval = TimeSpan.FromSeconds(1.5) };
     readonly DispatcherTimer _noticeTimer = new();
     readonly DispatcherTimer _osdTimer = new() { Interval = TimeSpan.FromSeconds(1.6) };
+    readonly DispatcherTimer _compactDelay = new() { Interval = TimeSpan.FromMilliseconds(400) };
 
     IntPtr _hwnd, _previousForeground;
     bool _expanded, _notifying, _osdVisible;
@@ -173,6 +178,11 @@ public partial class MainWindow : Window
         _shellWatch.Tick += (_, _) => OnShellWatch();
         _noticeTimer.Tick += (_, _) => DismissNotice();
         _osdTimer.Tick += (_, _) => HideOsd();
+        _compactDelay.Tick += (_, _) =>
+        {
+            _compactDelay.Stop();
+            if (!_expanded) SetCompactWindow(true);
+        };
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
@@ -204,6 +214,7 @@ public partial class MainWindow : Window
         OnClockTick();
         _clockTimer.Start();
         _shellWatch.Start();
+        OnShellWatch(); // tam ekran video/oyun açıksa açılış animasyonu onun üstünde oynamasın
         _audio.Start();
         _claudeEvents.Start();
         _claudeSessions.Start();
@@ -516,6 +527,8 @@ public partial class MainWindow : Window
 
         _expanded = true;
         _outsideTicks = 0;
+        _compactDelay.Stop();
+        SetCompactWindow(false); // pencere yukarıdan sabit, aşağı doğru uzar: ada yerinden oynamaz
         OnClockTick();
         _claude.Refresh(TimeSpan.FromSeconds(60));
         _codex.Refresh(TimeSpan.FromSeconds(60));
@@ -567,6 +580,15 @@ public partial class MainWindow : Window
         Animate(ExpandedContent, OpacityProperty, 0, 110);
         HideVolumePill();
         MorphToCollapsed(260);
+        _compactDelay.Start(); // kapanma animasyonu bitince pencereyi alçalt
+    }
+
+    /// <summary>Panel kapalıyken pencere alçalır ve panel tamamen gizlenir: görünmez kartlar çizim yapmaz.</summary>
+    void SetCompactWindow(bool compact)
+    {
+        double height = compact ? CompactWindowHeight : FullWindowHeight;
+        if (Height != height) Height = height;
+        ExpandedContent.Visibility = compact ? Visibility.Hidden : Visibility.Visible;
     }
 
     static void Animate(IAnimatable target, DependencyProperty property, double to, int durationMs,
@@ -1070,6 +1092,7 @@ public partial class MainWindow : Window
         if (fullscreen != _hiddenForFullscreen)
         {
             _hiddenForFullscreen = fullscreen;
+            _git.Paused = fullscreen;
             if (fullscreen)
             {
                 Collapse();
@@ -1172,7 +1195,7 @@ public partial class MainWindow : Window
                     RepeatBehavior = RepeatBehavior.Forever,
                     EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
                 };
-                Timeline.SetDesiredFrameRate(animation, 30);
+                Timeline.SetDesiredFrameRate(animation, 20); // küçük çubuklarda fark edilmez, çizim üçte bir azalır
                 bars[i].BeginAnimation(ScaleTransform.ScaleYProperty, animation);
             }
             else

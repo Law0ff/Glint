@@ -11,7 +11,11 @@ public partial class MediaWidget : UserControl
 {
     MediaService? _media;
 
-    public MediaWidget() => InitializeComponent();
+    public MediaWidget()
+    {
+        InitializeComponent();
+        IsVisibleChanged += (_, _) => Render(); // panel açılınca güncel hale gelsin
+    }
 
     public void Attach(MediaService media)
     {
@@ -22,7 +26,9 @@ public partial class MediaWidget : UserControl
 
     void Render()
     {
-        if (_media == null) return;
+        // Panel kapalıyken güncelleme: çalan uygulama saniyede bir haber verir ve her seferinde
+        // görünmez ilerleme çubuğu animasyonu pencerenin baştan çizilmesine yol açardı.
+        if (_media == null || !IsVisible) return;
 
         bool hasSession = _media.HasSession;
         PlayerPanel.Visibility = hasSession ? Visibility.Visible : Visibility.Collapsed;
@@ -38,7 +44,7 @@ public partial class MediaWidget : UserControl
     /// <summary>İlerleme çubuğu; panel açıkken saniyede bir çağrılır.</summary>
     public void RenderProgress()
     {
-        if (_media == null) return;
+        if (_media == null || !IsVisible) return;
 
         var duration = _media.Duration;
         bool hasTimeline = duration > TimeSpan.FromSeconds(1);

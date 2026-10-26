@@ -19,7 +19,7 @@ public sealed record GitEvent(GitEventKind Kind, string Repo, string Branch, str
 /// <summary>
 /// Git repolarını izler:
 /// • Senin commit/push'ların: tüm repolarda, git'in kendi kayıtlarından (.git/logs) anında.
-/// • GitHub'dan gelen commit'ler: sadece şu an çalıştığın repoda; ~1.5 dk'da bir "git ls-remote" ile bakılır,
+/// • GitHub'dan gelen commit'ler: sadece şu an çalıştığın repoda; ~3 dk'da bir "git ls-remote" ile bakılır,
 ///   yeni commit varsa o dal fetch edilir (GitHub Desktop/VS Code'un arka planda yaptığının aynısı, çalışma
 ///   dosyalarına dokunmaz). Başka bir aracın yaptığı fetch de yakalanır.
 /// </summary>
@@ -27,6 +27,9 @@ public sealed class GitWatcher
 {
     const string ZeroSha = "0000000000000000000000000000000000000000";
     static readonly TimeSpan ActiveWindow = TimeSpan.FromHours(2);
+    static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(3);
+    // Erişilemeyen repo (git'te GitHub girişi yok, ağ yok): her seferinde git ve kimlik yöneticisini boşuna açma
+    static readonly TimeSpan RetryAfterFailure = TimeSpan.FromMinutes(30);
 
     sealed class Repo
     {
@@ -48,6 +51,7 @@ public sealed class GitWatcher
 
     readonly Dispatcher _dispatcher;
     readonly ConcurrentDictionary<string, Repo> _repos = new(StringComparer.OrdinalIgnoreCase);
+    readonly ConcurrentDictionary<string, DateTime> _retryAfterUtc = new(StringComparer.OrdinalIgnoreCase);
     Timer? _pollTimer;
     int _polling;
 
@@ -57,6 +61,9 @@ public sealed class GitWatcher
 
     /// <summary>Çalışılan repoya GitHub'dan gelen commit'ler için düzenli kontrol yapılsın mı.</summary>
     public bool PollIncoming { get; set; } = true;
+
+    /// <summary>Tam ekran oyun/video sırasında kontrol yapılmaz (ağa çıkmaz, süreç açmaz).</summary>
+    public bool Paused { get; set; }
 
     public void Start()
     {
@@ -68,7 +75,7 @@ public sealed class GitWatcher
                 catch (Exception ex) { App.Log(ex); }
             }
         });
-        _pollTimer = new Timer(_ => PollActiveRepo(), null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(90));
+        _pollTimer = new Timer(_ => PollActiveRepo(), null, TimeSpan.FromSeconds(20), PollInterval);
     }
 
     /// <summary>Bir Claude oturumu bu klasörde çalışıyor: repoyu izlemeye al ve "aktif" say.</summary>
@@ -345,15 +352,21 @@ public sealed class GitWatcher
 
     void PollActiveRepo()
     {
-        if (!PollIncoming || Interlocked.Exchange(ref _polling, 1) == 1) return;
+        if (!PollIncoming || Paused || Interlocked.Exchange(ref _polling, 1) == 1) return;
         try
         {
             var repo = ActiveRepo();
             if (repo == null || CurrentBranch(repo) is not { } branch) return;
+            if (_retryAfterUtc.TryGetValue(repo.Root, out var retry) && DateTime.UtcNow < retry) return;
 
             // Önce sadece bak (hiçbir şey yazmaz); GitHub'daki uç bizdekinden farklıysa o dalı fetch et
-            string? remote = RunGit(repo.Root, $"ls-remote --heads origin refs/heads/{branch}", 20000)?
-                .Split('\t', '\n').FirstOrDefault()?.Trim();
+            string? output = RunGit(repo.Root, $"ls-remote --heads origin refs/heads/{branch}", 20000);
+            if (output == null)
+            {
+                _retryAfterUtc[repo.Root] = DateTime.UtcNow + RetryAfterFailure;
+                return;
+            }
+            string? remote = output.Split('\t', '\n').FirstOrDefault()?.Trim();
             if (string.IsNullOrEmpty(remote)) return;
 
             string? local = RunGit(repo.Root, $"rev-parse --verify --quiet refs/remotes/origin/{branch}")?.Trim();
