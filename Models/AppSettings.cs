@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TopDock.Models;
+namespace Glint.Models;
 
 public sealed class AppSettings
 {

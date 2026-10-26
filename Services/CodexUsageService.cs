@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// ChatGPT aboneliğinin Codex limitlerini (5 saatlik + haftalık) okur — Codex CLI'ın /status ekranındaki rakamlar.
@@ -74,7 +74,7 @@ public sealed class CodexUsageService : IUsageSource
         using var request = new HttpRequestMessage(HttpMethod.Get, UsageUrl);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", auth.Value.AccessToken);
         if (auth.Value.AccountId != null) request.Headers.Add("ChatGPT-Account-Id", auth.Value.AccountId);
-        request.Headers.UserAgent.ParseAdd("TopDock/0.1");
+        request.Headers.UserAgent.ParseAdd("Glint/0.1");
 
         HttpResponseMessage response;
         try

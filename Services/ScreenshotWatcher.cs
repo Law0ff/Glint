@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Windows.Threading;
-using TopDock.Interop;
+using Glint.Interop;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Windows'un "Ekran Görüntüleri" klasörünü izler (Win+Shift+S / Ekran Alıntısı Aracı ve Win+PrtSc buraya kaydeder)

@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 internal static class TextFiles
 {

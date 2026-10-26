@@ -1,9 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
-using TopDock.Interop;
+using Glint.Interop;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Varsayılan hoparlörün sesini ve varsayılan mikrofonun sessizliğini izler/değiştirir.

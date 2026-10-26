@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Windows.Media;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Bildirimi balon olarak gösterilebilen bir uygulama: Windows bildirim kaydındaki uygulama kimliğinden

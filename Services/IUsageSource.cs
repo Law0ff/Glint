@@ -1,6 +1,6 @@
 using System;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 public sealed record UsageWindow(double Percent, DateTimeOffset? ResetsAt);
 

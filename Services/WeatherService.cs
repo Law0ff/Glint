@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Windows.Devices.Geolocation;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Anlık hava durumu: konum Windows konum servisinden (veya ayarlardaki şehirden), veri Open-Meteo'dan (ücretsiz, anahtarsız).

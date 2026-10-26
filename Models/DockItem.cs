@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace TopDock.Models;
+namespace Glint.Models;
 
 public sealed class DockItem
 {

@@ -1,8 +1,8 @@
 using System.IO;
 using System.Windows.Media;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock.Models;
+namespace Glint.Models;
 
 /// <summary>Raftaki bir dosya: resimlerde içerik önizlemesi, diğerlerinde dosya ikonu.</summary>
 public sealed class ShelfItemView

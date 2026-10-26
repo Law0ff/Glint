@@ -7,7 +7,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Claude aboneliğinin 5 saatlik ve haftalık kullanımını okur — Claude Code'un /usage ekranındaki rakamlar.
@@ -84,7 +84,7 @@ public sealed class ClaudeUsageService : IUsageSource
         using var request = new HttpRequestMessage(HttpMethod.Get, UsageUrl);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credentials.Value.AccessToken);
         request.Headers.Add("anthropic-beta", "oauth-2025-04-20");
-        request.Headers.UserAgent.ParseAdd("TopDock/0.1");
+        request.Headers.UserAgent.ParseAdd("Glint/0.1");
 
         using var response = await Http.SendAsync(request);
         if (response.StatusCode == HttpStatusCode.Unauthorized)

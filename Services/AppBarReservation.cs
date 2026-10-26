@@ -1,9 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
-using TopDock.Interop;
+using Glint.Interop;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Ekranın üstünden kapsül yüksekliği kadar yer ayırır: büyütülmüş pencereler kapsülün altında başlar,
@@ -22,8 +22,8 @@ public sealed class AppBarReservation : IDisposable
 
     public AppBarReservation()
     {
-        _callbackMessage = Native.RegisterWindowMessage("TopDock.AppBar");
-        _window = new HwndSource(new HwndSourceParameters("TopDock AppBar")
+        _callbackMessage = Native.RegisterWindowMessage("Glint.AppBar");
+        _window = new HwndSource(new HwndSourceParameters("Glint AppBar")
         {
             WindowStyle = WS_POPUP,
             ExtendedWindowStyle = WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE,

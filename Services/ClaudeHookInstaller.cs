@@ -5,11 +5,11 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
-/// Claude Code'un kullanıcı ayarlarına (~/.claude/settings.json) TopDock bildirim hook'larını ekler/kaldırır.
-/// Mevcut ayarlar ve başka hook'lar korunur; sadece TopDock'a ait girişlere dokunulur.
+/// Claude Code'un kullanıcı ayarlarına (~/.claude/settings.json) Glint bildirim hook'larını ekler/kaldırır.
+/// Mevcut ayarlar ve başka hook'lar korunur; sadece Glint'a ait girişlere dokunulur.
 /// Hook'lar async çalışır: Claude Code beklemez, yavaşlamaz.
 /// </summary>
 public static class ClaudeHookInstaller
@@ -112,10 +112,13 @@ public static class ClaudeHookInstaller
         Save(root);
     }
 
-    /// <summary>Grup, TopDock.exe'yi --hook ile çağıran bir komut içeriyorsa bizimdir.</summary>
+    // Uygulamanın eski adı (TopDock) ile kurulmuş hook'lar da bizimdir: "Bu kopyaya bağla" onları günceller
+    static readonly string[] ExeNames = { "Glint", "TopDock" };
+
+    /// <summary>Grup, Glint.exe'yi --hook ile çağıran bir komut içeriyorsa bizimdir.</summary>
     static bool IsOurs(JsonNode? group) =>
         group?["hooks"] is JsonArray commands && commands.Any(c =>
-            (c?["command"]?.ToString() ?? "").Contains("TopDock", StringComparison.OrdinalIgnoreCase)
+            ExeNames.Any(name => (c?["command"]?.ToString() ?? "").Contains(name, StringComparison.OrdinalIgnoreCase))
             && (c?["args"]?.ToJsonString() ?? c?["command"]?.ToString() ?? "").Contains("--hook"));
 
     static void RemoveOurs(JsonArray groups)
@@ -135,10 +138,10 @@ public static class ClaudeHookInstaller
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         // İlk değişiklikten önce bir kez yedek al
-        string backup = path + ".topdock-backup";
+        string backup = path + ".glint-backup";
         if (File.Exists(path) && !File.Exists(backup)) File.Copy(path, backup);
 
-        string temp = path + ".topdock-tmp";
+        string temp = path + ".glint-tmp";
         File.WriteAllText(temp, root.ToJsonString(WriteOptions));
         File.Move(temp, path, overwrite: true);
     }

@@ -1,7 +1,7 @@
 using System;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock;
+namespace Glint;
 
 public static class Program
 {

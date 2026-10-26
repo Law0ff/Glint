@@ -1,8 +1,11 @@
-<p align="center"><img src="Assets/logo.png" width="128" alt="TopDock icon"></p>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Assets/wordmark-dark.png">
+    <img src="Assets/wordmark-light.png" width="360" alt="Glint">
+  </picture>
+</h1>
 
-# TopDock
-
-**A Dynamic Island–style dock for Windows.** TopDock lives at the top-center of your screen as a small black pill.
+**A Dynamic Island–style dock for Windows.** Glint lives at the top-center of your screen as a small black pill.
 Hover it and it expands into a panel with your apps and widgets; when something happens — a Slack message,
 Claude Code finishing a task, a git push, your headphones connecting — it morphs into a notification balloon
 with an animated ring in the app's colors.
@@ -53,7 +56,7 @@ Everything runs locally. There is no telemetry and no account.
 
 > ⚠️ The Claude and ChatGPT usage endpoints are **unofficial and undocumented**. They can change or stop working at any time.
 
-Settings, dock items, the shelf and your note are stored in `%AppData%\TopDock`.
+Settings, dock items, the shelf and your note are stored in `%AppData%\Glint`.
 
 ## Requirements
 
@@ -65,12 +68,12 @@ Settings, dock items, the shelf and your note are stored in `%AppData%\TopDock`.
 ## Install
 
 ```powershell
-git clone https://github.com/Law0ff/TopDock.git
-cd TopDock
+git clone https://github.com/Law0ff/Glint.git
+cd Glint
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-This builds a Release version, installs it to `%LocalAppData%\Programs\TopDock`, adds a Start menu shortcut and starts it.
+This builds a Release version, installs it to `%LocalAppData%\Programs\Glint`, adds a Start menu shortcut and starts it.
 Run the same script again to update. Open **Settings** from the tray icon or the ⚙ button in the panel.
 
 ## Development
@@ -84,7 +87,7 @@ Useful flags: `--settings` (open settings), `--demo` (play a scripted showcase w
 `--demo-slack`, `--demo-claude`. `record-demo.ps1` records the showcase with ffmpeg.
 
 ```
-TopDock/
+Glint/
 ├─ MainWindow.xaml(.cs)   the island: states, animations, dock, shelf, notifications
 ├─ MainWindow.Demo.cs     scripted showcase (--demo)
 ├─ SettingsWindow.xaml    settings UI
@@ -98,7 +101,7 @@ Code comments are in Turkish. Contributions and issues are welcome.
 
 ## Disclaimer
 
-TopDock is an independent project. It is not affiliated with or endorsed by Anthropic, OpenAI, Slack, GitHub,
+Glint is an independent project. It is not affiliated with or endorsed by Anthropic, OpenAI, Slack, GitHub,
 Spotify, Microsoft or CoolDock. All trademarks belong to their respective owners.
 
 ## License
@@ -109,7 +112,7 @@ Spotify, Microsoft or CoolDock. All trademarks belong to their respective owners
 
 ## Türkçe
 
-**Windows için Dynamic Island tarzı bir dock.** TopDock ekranın üst ortasında küçük siyah bir kapsül olarak durur.
+**Windows için Dynamic Island tarzı bir dock.** Glint ekranın üst ortasında küçük siyah bir kapsül olarak durur.
 Üstüne gelince uygulamaların ve widget'ların olduğu bir panele dönüşür; bir şey olduğunda — Slack mesajı,
 Claude Code'un işi bitirmesi, git push, kulaklığın bağlanması — uygulamanın renklerinde dönen bir halkayla
 bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan ilham alındı.
@@ -129,11 +132,11 @@ gelen commit'ler için çalıştığın dalda `git fetch` yapar; çalışma dosy
 
 ### Kurulum
 ```powershell
-git clone https://github.com/Law0ff/TopDock.git
-cd TopDock
+git clone https://github.com/Law0ff/Glint.git
+cd Glint
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
-`%LocalAppData%\Programs\TopDock` klasörüne kurar ve Başlat menüsüne ekler; güncellemek için betiği tekrar çalıştır.
+`%LocalAppData%\Programs\Glint` klasörüne kurar ve Başlat menüsüne ekler; güncellemek için betiği tekrar çalıştır.
 Gerekenler: Windows 10 (19041+) veya 11, .NET 9 SDK, GitHub özellikleri için `git`.
 
 ### Lisans

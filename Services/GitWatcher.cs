@@ -10,7 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 public enum GitEventKind { Commit, Push, Incoming }
 

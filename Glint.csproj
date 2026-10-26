@@ -9,11 +9,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\TopDock.ico</ApplicationIcon>
-    <AssemblyName>TopDock</AssemblyName>
-    <RootNamespace>TopDock</RootNamespace>
+    <ApplicationIcon>Assets\Glint.ico</ApplicationIcon>
+    <AssemblyName>Glint</AssemblyName>
+    <RootNamespace>Glint</RootNamespace>
     <!-- Kendi Main'imiz: hook modunda WPF'i hiç başlatmadan çıkar -->
-    <StartupObject>TopDock.Program</StartupObject>
+    <StartupObject>Glint.Program</StartupObject>
     <Version>0.2.0</Version>
     <!-- WPF uygulaması: DPI ayarı manifest'te olmalı; WinForms analizörünün önerisi burada geçerli değil -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
@@ -21,7 +21,7 @@
 
   <ItemGroup>
     <!-- Tepsi ve ayarlar penceresi aynı ikonu kaynaktan okur -->
-    <Resource Include="Assets\TopDock.ico" />
+    <Resource Include="Assets\Glint.ico" />
   </ItemGroup>
 
 </Project>

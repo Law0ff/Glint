@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace TopDock.Interop;
+namespace Glint.Interop;
 
 /// <summary>
 /// Windows'la birlikte gelen winsqlite3.dll üzerinden minimal, salt-okunur SQLite erişimi (NuGet gerekmez).

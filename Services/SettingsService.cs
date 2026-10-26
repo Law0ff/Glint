@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using TopDock.Models;
+using Glint.Models;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 public static class SettingsService
 {
@@ -18,7 +18,7 @@ public static class SettingsService
     };
 
     public static string Folder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TopDock");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Glint");
 
     public static string FilePath { get; } = Path.Combine(Folder, "settings.json");
 

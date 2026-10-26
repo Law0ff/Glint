@@ -9,11 +9,11 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using TopDock.Interop;
-using TopDock.Models;
-using TopDock.Services;
+using Glint.Interop;
+using Glint.Models;
+using Glint.Services;
 
-namespace TopDock;
+namespace Glint;
 
 /// <summary>Tüm ayarlar; her değişiklik anında uygulanır ve kaydedilir.</summary>
 public partial class SettingsWindow : Window

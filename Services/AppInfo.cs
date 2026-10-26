@@ -2,14 +2,14 @@ using System;
 using System.IO;
 using System.Reflection;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
-/// <summary>Kurulum bilgisi: TopDock sabit klasörden mi (kurulu) yoksa derleme klasöründen mi (geliştirme) çalışıyor.</summary>
+/// <summary>Kurulum bilgisi: Glint sabit klasörden mi (kurulu) yoksa derleme klasöründen mi (geliştirme) çalışıyor.</summary>
 public static class AppInfo
 {
     /// <summary>install.ps1'in kurduğu yer.</summary>
     public static string InstallFolder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "TopDock");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Glint");
 
     public static string ExePath => Environment.ProcessPath ?? "";
 

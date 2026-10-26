@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock.Widgets;
+namespace Glint.Widgets;
 
 public partial class ClockWidget : UserControl
 {

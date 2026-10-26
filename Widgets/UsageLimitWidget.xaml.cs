@@ -4,9 +4,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock.Widgets;
+namespace Glint.Widgets;
 
 /// <summary>5 saatlik + haftalık limit kartı. Claude ve ChatGPT için aynı kart, farklı kaynak/renk/logo.</summary>
 public partial class UsageLimitWidget : UserControl

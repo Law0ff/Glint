@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Threading;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 public enum PomodoroPhase { Focus, Break }
 

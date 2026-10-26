@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock.Widgets;
+namespace Glint.Widgets;
 
 public partial class MediaWidget : UserControl
 {

@@ -14,12 +14,12 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using TopDock.Interop;
-using TopDock.Models;
-using TopDock.Services;
-using TopDock.Widgets;
+using Glint.Interop;
+using Glint.Models;
+using Glint.Services;
+using Glint.Widgets;
 
-namespace TopDock;
+namespace Glint;
 
 /// <summary>
 /// Ekranın üst ortasındaki ada. Dört hali var:
@@ -66,7 +66,7 @@ public partial class MainWindow : Window
     static readonly Color[] GitColors = HexColors("#2DA44E", "#3FB950", "#58A6FF", "#FFFFFF");
     static readonly Color[] GitIncomingColors = HexColors("#A371F7", "#8957E5", "#58A6FF");
     static readonly ImageSource GitHubIcon = CreateGitHubIcon();
-    const string ReorderFormat = "TopDock.DockItem";
+    const string ReorderFormat = "Glint.DockItem";
 
     AppSettings _settings;
     readonly ObservableCollection<DockItemView> _items = new();
@@ -998,7 +998,7 @@ public partial class MainWindow : Window
 
     /// <summary>Test için (komut satırı: --demo-claude): Claude Code "bitti" bildirimi.</summary>
     public void DemoClaudeNotification() =>
-        Notify(new IslandNotice("claude", "Claude bitti · TopDock", "Dört özellik eklendi, derleme temiz geçti.",
+        Notify(new IslandNotice("claude", "Claude bitti · Glint", "Dört özellik eklendi, derleme temiz geçti.",
             null, ClaudeIcon, ClaudeColors, () => { }, IntPtr.Zero));
 
     // ---------------------------------------------------------------- ses göstergesi ve mikrofon

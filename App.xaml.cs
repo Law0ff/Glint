@@ -4,11 +4,11 @@ using System.IO;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
-using TopDock.Services;
+using Glint.Services;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
-namespace TopDock;
+namespace Glint;
 
 public partial class App : Application
 {
@@ -19,7 +19,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        _mutex = new Mutex(true, "TopDock.SingleInstance", out _ownsMutex);
+        _mutex = new Mutex(true, "Glint.SingleInstance", out _ownsMutex);
         if (!_ownsMutex)
         {
             Shutdown();
@@ -98,7 +98,7 @@ public partial class App : Application
         _tray = new Forms.NotifyIcon
         {
             Icon = LoadTrayIcon(),
-            Text = "TopDock",
+            Text = "Glint",
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -117,7 +117,7 @@ public partial class App : Application
     // Tepsi ikonu: uygulama ikonunun ekran ölçeğine uygun küçük boyutu
     static Drawing.Icon LoadTrayIcon()
     {
-        using var stream = GetResourceStream(new Uri("pack://application:,,,/Assets/TopDock.ico")).Stream;
+        using var stream = GetResourceStream(new Uri("pack://application:,,,/Assets/Glint.ico")).Stream;
         return new Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
     }
 

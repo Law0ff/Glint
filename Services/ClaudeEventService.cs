@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Threading;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <param name="NeedsAttention">true: onay/yanıt bekliyor; false: iş bitti.</param>
 /// <param name="HostWindow">Claude'un çalıştığı terminal/IDE penceresi (bulunamadıysa Zero).</param>
@@ -37,7 +37,7 @@ public sealed class ClaudeEventService
         try
         {
             Directory.CreateDirectory(HookRelay.InboxFolder);
-            // TopDock kapalıyken biriken eski olaylar artık anlamsız
+            // Glint kapalıyken biriken eski olaylar artık anlamsız
             foreach (var stale in Directory.EnumerateFiles(HookRelay.InboxFolder)) TryDelete(stale);
 
             _watcher = new FileSystemWatcher(HookRelay.InboxFolder, "*.json") { NotifyFilter = NotifyFilters.FileName };

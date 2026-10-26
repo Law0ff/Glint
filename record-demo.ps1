@@ -1,21 +1,21 @@
-﻿# TopDock tanıtım videosunu kaydeder: kurulu TopDock'u --demo ile başlatır, ffmpeg ile ekranın üst ortasını
-# (1280x720, 60 fps) kaydeder. Çıktı: Videolar\TopDock-tanitim.mp4. Gerekli: ffmpeg (winget install Gyan.FFmpeg)
+﻿# Glint tanıtım videosunu kaydeder: kurulu Glint'u --demo ile başlatır, ffmpeg ile ekranın üst ortasını
+# (1280x720, 60 fps) kaydeder. Çıktı: Videolar\Glint-tanitim.mp4. Gerekli: ffmpeg (winget install Gyan.FFmpeg)
 
 $ffmpeg = (Get-Command ffmpeg).Source
-$exe = Join-Path $env:LOCALAPPDATA 'Programs\TopDock\TopDock.exe'
-$folder = Join-Path $env:APPDATA 'TopDock'
+$exe = Join-Path $env:LOCALAPPDATA 'Programs\Glint\Glint.exe'
+$folder = Join-Path $env:APPDATA 'Glint'
 $started = Join-Path $folder 'demo-started'
 $finished = Join-Path $folder 'demo-finished'
 foreach ($m in @($started, $finished)) { if ([IO.File]::Exists($m)) { [IO.File]::Delete($m) } }
 
 $videos = [Environment]::GetFolderPath('MyVideos')
-$out = Join-Path $videos 'TopDock-tanitim.mp4'
+$out = Join-Path $videos 'Glint-tanitim.mp4'
 
 Add-Type -AssemblyName System.Windows.Forms
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 $x = [int]($b.Left + ($b.Width - 1280) / 2)
 
-Get-Process TopDock -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process Glint -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
 Start-Process $exe -ArgumentList '--demo'
 

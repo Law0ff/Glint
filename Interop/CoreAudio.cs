@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace TopDock.Interop;
+namespace Glint.Interop;
 
 // Windows Core Audio (MMDevice + EndpointVolume) COM arayüzleri — ek kütüphane gerekmeden ses/mikrofon kontrolü.
 // Metot sırası vtable sırasıdır; değiştirilmemeli.

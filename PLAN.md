@@ -1,4 +1,4 @@
-# TopDock: Yol Haritası
+# Glint: Yol Haritası
 
 CoolDock (macOS) benzeri, Windows için ekranın **üst ortasında** duran "ada" (Dynamic Island tarzı) dock.
 Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
@@ -12,18 +12,18 @@ Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
 - [x] Kapalı halde: saat, albüm kapağı, equalizer veya Pomodoro geri sayımı
 - [x] Tam ekran oyun/videoda kendini gizler
 - [x] Tepsi ikonu: Windows ile başlat, ayarlar klasörü, yeniden yükle, çıkış
-- [x] Ayarlar: `%AppData%\TopDock\settings.json`
+- [x] Ayarlar: `%AppData%\Glint\settings.json`
 - [x] Claude kullanım kartı: 5 saatlik + haftalık limit, sıfırlanma zamanı (Claude Code oturumunu kullanır; belgelenmemiş uç nokta)
 - [x] Slack kartı: son Slack bildirimi (Windows bildirim veritabanından; token gerekmez)
 - [x] Saydamlık ayarı (tepsi menüsü → Saydamlık), daha hızlı aç/kapa animasyonu
 - [x] Açıkken tam siyah; sekmesiz/titremesiz animasyon (içerik sabit, ada şekliyle kırpılıyor)
 - [x] ChatGPT (Codex) limit kartı: `codex login` gerekir (~/.codex/auth.json veya oturum kayıtları)
 - [x] Saatin altında hava durumu (Windows konumu + Open-Meteo; ayarlarda `weatherCity` ile şehir sabitlenebilir)
-- [x] Hızlı not kartı (`%AppData%\TopDock\note.txt`)
+- [x] Hızlı not kartı (`%AppData%\Glint\note.txt`)
 - [x] Ekran görüntüsü (Win+Shift+S) ve ekran kaydı (Win+Shift+R) butonları
 - [x] CPU/RAM kartı kaldırıldı
 - [x] Slack bildirimi: kapsül bildirim balonuna dönüşür, Slack renklerinde dönen halka; okunana kadar kapsülde renkli halka
-  (test: `TopDock.exe --demo-slack`)
+  (test: `Glint.exe --demo-slack`)
 
 ## Faz 2: Kullanılabilirlik
 - [x] Ayarlar penceresi (kartları aç/kapa, saydamlık, bildirim uygulamaları, ses, Pomodoro, hava durumu şehri)
@@ -51,7 +51,7 @@ Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
 - [ ] Geliştirici widget'ları: GitHub, Linear vb.
 
 ## Faz 4: Dağıtım
-- [x] Sabit klasöre kurulum: `install.ps1` → `%LocalAppData%\Programs\TopDock` + Başlat menüsü kısayolu (güncellemek için tekrar çalıştır)
+- [x] Sabit klasöre kurulum: `install.ps1` → `%LocalAppData%\Programs\Glint` + Başlat menüsü kısayolu (güncellemek için tekrar çalıştır)
 - [ ] Kurulum paketi (MSIX veya Inno Setup) ve otomatik güncelleme
 - [ ] Lisans / satış altyapısı
 
@@ -60,4 +60,4 @@ Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
 dotnet build
 dotnet run
 ```
-Hatalar `%AppData%\TopDock\error.log` dosyasına yazılır.
+Hatalar `%AppData%\Glint\error.log` dosyasına yazılır.

@@ -1,7 +1,7 @@
 using System.Windows.Media;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock.Models;
+namespace Glint.Models;
 
 public sealed class DockItemView
 {

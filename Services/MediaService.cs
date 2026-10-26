@@ -8,7 +8,7 @@ using System.Windows.Threading;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Windows'un medya oturumunu (Spotify, tarayıcı, VLC vb. — ses tuşlarıyla kontrol edilebilen her şey) takip eder.

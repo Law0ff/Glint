@@ -6,19 +6,19 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
-using TopDock.Interop;
+using Glint.Interop;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
-/// Claude Code hook'u olarak çalışan hafif mod: <c>TopDock.exe --hook claude</c>.
+/// Claude Code hook'u olarak çalışan hafif mod: <c>Glint.exe --hook claude</c>.
 /// Arayüz açmaz; stdin'deki olay JSON'unu ve hook'u çalıştıran terminal penceresini "gelen kutusu" klasörüne
-/// yazıp hemen çıkar. Çalışan TopDock klasörü izler ve bildirimi gösterir.
+/// yazıp hemen çıkar. Çalışan Glint klasörü izler ve bildirimi gösterir.
 /// </summary>
 public static class HookRelay
 {
     public static string InboxFolder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TopDock", "inbox");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Glint", "inbox");
 
     public static int Run(string[] args)
     {

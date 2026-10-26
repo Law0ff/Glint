@@ -2,9 +2,9 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using TopDock.Interop;
+using Glint.Interop;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>Explorer'ın kullandığı yüksek çözünürlüklü ikonları (exe, lnk, klasör, her dosya) alır.</summary>
 public static class IconService

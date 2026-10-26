@@ -1,13 +1,13 @@
 using System;
 using Microsoft.Win32;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>Windows açılışında çalıştırma (HKCU\...\Run).</summary>
 public static class StartupService
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    const string ValueName = "TopDock";
+    const string ValueName = "Glint";
 
     public static bool IsEnabled
     {

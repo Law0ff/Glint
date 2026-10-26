@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace TopDock.Interop;
+namespace Glint.Interop;
 
 internal static class Native
 {

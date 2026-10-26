@@ -7,15 +7,15 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
-using TopDock.Interop;
-using TopDock.Services;
-using TopDock.Widgets;
+using Glint.Interop;
+using Glint.Services;
+using Glint.Widgets;
 using Windows.Media.Control;
 
-namespace TopDock;
+namespace Glint;
 
 /// <summary>
-/// Tanıtım videosu modu (TopDock.exe --demo): özellikleri sırayla oynatır.
+/// Tanıtım videosu modu (Glint.exe --demo): özellikleri sırayla oynatır.
 /// Bildirim içerikleri uydurmadır (gerçek mesajlar/kişiler videoya girmesin); müzik, saat, hava durumu ve
 /// Claude kullanımı gerçektir. Temiz bir arka plan için ekranın üstüne geçici olarak duvar kağıdı serilir.
 /// </summary>

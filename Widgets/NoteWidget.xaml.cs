@@ -4,11 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
-using TopDock.Services;
+using Glint.Services;
 
-namespace TopDock.Widgets;
+namespace Glint.Widgets;
 
-/// <summary>Tek sayfalık hızlı not; %AppData%\TopDock\note.txt dosyasına otomatik kaydedilir.</summary>
+/// <summary>Tek sayfalık hızlı not; %AppData%\Glint\note.txt dosyasına otomatik kaydedilir.</summary>
 public partial class NoteWidget : UserControl
 {
     static readonly string FilePath = Path.Combine(SettingsService.Folder, "note.txt");

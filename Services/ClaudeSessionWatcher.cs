@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Threading;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Bilgisayardaki TÜM Claude Code oturumlarını izler: her oturum konuşma kaydını ~/.claude/projects altına yazar.

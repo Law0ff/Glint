@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace TopDock.Widgets;
+namespace Glint.Widgets;
 
 public partial class VolumeOsd : UserControl
 {

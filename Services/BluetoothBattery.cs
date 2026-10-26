@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Windows.Devices.Enumeration;
 
-namespace TopDock.Services;
+namespace Glint.Services;
 
 /// <summary>
 /// Bluetooth ses cihazının pil yüzdesini Windows'un cihaz özelliklerinden okur (Ayarlar > Bluetooth'ta görünen değer).
