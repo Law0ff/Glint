@@ -5,6 +5,11 @@
   </picture>
 </h1>
 
+<p align="center">
+  <a href="Assets/glint-promo.mp4"><img src="Assets/preview.gif" width="720" alt="Hovering the pill opens the Glint panel; dragging a file onto it offers the dock or the shelf"></a><br>
+  <sub><a href="Assets/glint-promo.mp4">▶ Watch the full promo video (76 s)</a></sub>
+</p>
+
 **A Dynamic Island–style dock for Windows.** Glint lives at the top-center of your screen as a small black pill.
 Hover it and it expands into a panel with your apps and widgets; when something happens — a Slack message,
 Claude Code finishing a task, a git push, your headphones connecting — it morphs into a notification balloon
@@ -117,6 +122,8 @@ Spotify, Microsoft or CoolDock. All trademarks belong to their respective owners
 Üstüne gelince uygulamaların ve widget'ların olduğu bir panele dönüşür; bir şey olduğunda — Slack mesajı,
 Claude Code'un işi bitirmesi, git push, kulaklığın bağlanması — uygulamanın renklerinde dönen bir halkayla
 bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan ilham alındı.
+
+▶ [Tanıtım videosunu izle (76 sn)](Assets/glint-promo.mp4)
 
 ### Özellikler
 - **Kapsül:** saat, çalan şarkının kapağı ve equalizer, Pomodoro geri sayımı, mikrofon kapalı işareti, okunmamış bildirim halkası.
