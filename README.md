@@ -42,6 +42,7 @@ Inspired by [CoolDock](https://cooldock.app/) for macOS. Built with C# / WPF on 
 - **Git / GitHub:** a celebration effect when you commit or push (any repo, any tool), and a balloon when someone pushes new commits to the branch you're working on.
 - **Audio devices:** headphones/speakers connected, with Bluetooth battery level.
 - **Focus mode:** during a Pomodoro focus session app notifications are held back and summarized when it ends.
+- **Hide message text:** one click on the bell in the panel and no balloon opens — nobody can read your messages over your shoulder or on a screen share. The pill just glows in the app's colors.
 
 **Quality of life**
 - Hides itself in fullscreen games and videos · multi-monitor (pick the screen) · optional "reserve space" so maximized windows start below the pill · settings window · tray icon · start with Windows.
@@ -136,6 +137,7 @@ bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan 
 - **Panel:** sürükle-bırakla uygulama/klasör ekleme ve sıralama · dosya **rafı** (ekran görüntüleri otomatik rafa düşer, balon sürüklenebilir) · saat ve hava durumu · Claude ve ChatGPT/Codex kullanım limitleri · ilerleme çubuklu müzik kartı · Pomodoro · son Slack mesajı · hızlı not · panelin yanında dikey ses çubuğu.
 - **Bildirimler:** Slack, WhatsApp, Discord, Teams, Telegram, Mail (masaüstü ve web sürümleri) · bilgisayardaki tüm Claude Code oturumları (terminal ve VS Code) · commit/push efekti ve çalıştığın repoya GitHub'dan gelen commit'ler · kulaklık bağlanınca (Bluetooth pil yüzdesiyle).
 - **Odak modu:** Pomodoro odak süresinde bildirimler susar, bitince özet gelir.
+- **Mesajları gizle:** paneldeki zile bir tık; balon açılmaz, mesajların ekranda (ekran paylaşımında bile) görünmez. Kapsül sadece uygulamanın renklerinde parlar.
 - **Diğer:** ses göstergesi ve kapsülde tekerlekle ses ayarı · tam ekran oyun/videoda gizlenme · çoklu monitör · ekranın üstünden yer ayırma · ayarlar penceresi · Windows ile başlatma.
 - **Hafif:** boşta tek bir işlemci çekirdeğinin %1'inden çok daha azını, müzik çalarken %2 civarını kullanır. Panel kapalıyken hiç çizilmez; arka plan kontrolleri sadece bir şey değiştiğinde çalışır.
 

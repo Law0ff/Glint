@@ -71,6 +71,9 @@ public partial class App : Application
         _settingsWindow.Activate();
     }
 
+    /// <summary>Ayar paneldeki bir düğmeyle değişti: açık ayarlar penceresi de güncel göstersin.</summary>
+    public void RefreshSettingsWindow() => _settingsWindow?.RefreshValues();
+
     protected override void OnExit(ExitEventArgs e)
     {
         _window?.ReleaseReservedSpace(); // ekranın üstünden ayrılan yer geri verilsin

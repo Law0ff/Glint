@@ -65,6 +65,13 @@ public partial class SettingsWindow : Window
         foreach (CheckBox box in AppToggles.Children) box.Click += Toggle_Click;
     }
 
+    public void RefreshValues()
+    {
+        _loading = true;
+        LoadValues();
+        _loading = false;
+    }
+
     void LoadValues()
     {
         OpacitySlider.Value = Math.Round((1 - _settings.IslandOpacity) * 100);
@@ -81,6 +88,7 @@ public partial class SettingsWindow : Window
                 _ when key.StartsWith("w:") => !_settings.HiddenWidgets.Contains(key[2..]),
                 _ when key.StartsWith("n:") => _settings.NotificationApps.Contains(key[2..]),
                 "weather" => _settings.ShowWeather,
+                "notify-text" => _settings.ShowNotificationText,
                 "claude-notify" => _settings.ClaudeNotifications,
                 "fullscreen" => _settings.HideInFullscreen,
                 "volume-osd" => _settings.VolumeOsd,
@@ -167,6 +175,7 @@ public partial class SettingsWindow : Window
             switch (key)
             {
                 case "weather": _settings.ShowWeather = on; break;
+                case "notify-text": _settings.ShowNotificationText = on; break;
                 case "claude-notify": _settings.ClaudeNotifications = on; break;
                 case "fullscreen": _settings.HideInFullscreen = on; break;
                 case "volume-osd": _settings.VolumeOsd = on; break;

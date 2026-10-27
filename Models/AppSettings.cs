@@ -23,6 +23,9 @@ public sealed class AppSettings
     /// <summary>Bildirimi balon olarak gösterilecek uygulamalar (NotificationApp.Id).</summary>
     public List<string> NotificationApps { get; set; } = new() { "slack", "whatsapp", "discord", "teams", "telegram", "mail" };
 
+    /// <summary>Bildirim balonunda mesaj gösterilsin mi. Kapalıyken balon açılmaz; kapsül sadece uygulamanın renklerinde parlar.</summary>
+    public bool ShowNotificationText { get; set; } = true;
+
     /// <summary>Claude Code hook olaylarını (bitti / onay bekliyor) balon olarak göster.</summary>
     public bool ClaudeNotifications { get; set; } = true;
 

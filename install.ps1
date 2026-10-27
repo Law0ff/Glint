@@ -18,7 +18,8 @@ Start-Sleep -Milliseconds 600
 
 Write-Host "Kopyalanıyor: $target"
 New-Item -ItemType Directory -Force $target | Out-Null
-robocopy $publish $target /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+# Yükleyiciyle (Glint-Setup) kurulduysa kaldırıcı dosyaları korunur, "Uygulamalar"daki kayıt bozulmaz
+robocopy $publish $target /MIR /XF unins*.* /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Kopyalama başarısız (robocopy $LASTEXITCODE)" }
 
 # Başlat menüsü kısayolu

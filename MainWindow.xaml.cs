@@ -104,7 +104,7 @@ public partial class MainWindow : Window
     readonly DispatcherTimer _compactDelay = new() { Interval = TimeSpan.FromMilliseconds(400) };
 
     IntPtr _hwnd, _previousForeground;
-    bool _expanded, _notifying, _osdVisible;
+    bool _expanded, _notifying, _osdVisible, _glowOnly;
     bool _menuOpen, _dragging, _hiddenForFullscreen, _equalizerRunning;
     IslandNotice? _unreadNotice;
     bool _focusWasActive;
@@ -223,6 +223,7 @@ public partial class MainWindow : Window
         _git.Start();
         UpdateMini();
         UpdateMicButton();
+        UpdateNotifyButton();
         VolumeBar.Render(animate: false);
         _claude.Refresh(TimeSpan.Zero);
         _codex.Refresh(TimeSpan.Zero);
@@ -346,6 +347,7 @@ public partial class MainWindow : Window
     public void ApplySettings()
     {
         ApplyIslandOpacity(_settings.IslandOpacity);
+        UpdateNotifyButton();
         _pomodoro.SetDurations(_settings.FocusMinutes, _settings.BreakMinutes);
         _weather.Refresh(TimeSpan.Zero, _settings.WeatherCity);
         ClockCard.ShowWeather = _settings.ShowWeather;
@@ -501,13 +503,21 @@ public partial class MainWindow : Window
         _islandBrush.BeginAnimation(SolidColorBrush.ColorProperty,
             new ColorAnimation(_collapsedColor, TimeSpan.FromMilliseconds(durationMs)) { EasingFunction = ease });
 
-        // Görülmemiş bildirim varsa renkli halka kapsülde sakin şekilde kalır (dönmez → boşuna çizim yapılmaz).
+        SettleGlow(durationMs);
+        UpdateEqualizer();
+    }
+
+    /// <summary>
+    /// Halka dönmeyi bırakır. Görülmemiş bildirim varsa kapsülde sakin renkli halka kalır
+    /// (dönmez → boşuna çizim yapılmaz), yoksa söner.
+    /// </summary>
+    void SettleGlow(int durationMs)
+    {
         StopGlowFlow();
         GlowEffect.BeginAnimation(DropShadowEffect.BlurRadiusProperty, null);
         GlowEffect.BlurRadius = 12;
-        if (_unreadNotice != null) SetGlowColors(_unreadNotice.Colors); // son balon kendi işlemin olabilir
+        if (_unreadNotice != null) SetGlowColors(_unreadNotice.Colors); // son bildirim kendi işlemin olabilir
         Animate(GlowLayer, OpacityProperty, _unreadNotice != null ? UnreadGlowOpacity : 0, durationMs);
-        UpdateEqualizer();
     }
 
     /// <summary>Kapsülün içini (kapalı hal yazıları) gizler ve adayı siyaha boyar: balon/ses/panel için ortak giriş.</summary>
@@ -547,6 +557,11 @@ public partial class MainWindow : Window
             _osdVisible = false;
             _osdTimer.Stop();
             Animate(VolumeOsd, OpacityProperty, 0, 90);
+        }
+        if (_glowOnly)
+        {
+            _glowOnly = false;
+            _noticeTimer.Stop();
         }
 
         // Panel açılınca görülmemiş bildirim "görüldü" sayılır
@@ -854,24 +869,19 @@ public partial class MainWindow : Window
     /// <summary>Kapsül, Dynamic Island gibi bildirim balonuna dönüşür; kenarında uygulamanın renklerinde halka döner.</summary>
     void ShowNotice(IslandNotice notice)
     {
+        if (!_settings.ShowNotificationText && !_notifying)
+        {
+            ShowGlowOnly(notice);
+            return;
+        }
+
         _currentNotice = notice;
         Toast.Show(notice.Title, notice.Body, notice.Avatar, notice.Icon);
         SetGlowColors(notice.Colors);
         _noticeTimer.Stop();
         _noticeTimer.Interval = TimeSpan.FromSeconds(notice.AppId == "git-commit" ? 3.5 : 5);
         _noticeTimer.Start();
-
-        // Push: halka iki kez nabız gibi parlar (kutlama efekti); commit: bir kez
-        if (notice.AppId is "git-push" or "git-commit")
-        {
-            GlowEffect.BeginAnimation(DropShadowEffect.BlurRadiusProperty, new DoubleAnimation(22, 44, TimeSpan.FromMilliseconds(280))
-            {
-                AutoReverse = true,
-                BeginTime = TimeSpan.FromMilliseconds(300),
-                RepeatBehavior = new RepeatBehavior(notice.AppId == "git-push" ? 2 : 1),
-                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
-            });
-        }
+        PulseGlow(notice.AppId);
 
         if (_notifying)
         {
@@ -899,9 +909,46 @@ public partial class MainWindow : Window
         UpdateEqualizer();
     }
 
+    /// <summary>
+    /// Mesajlar gizliyken (zil kapalı): balon açılmaz, kimse ekrandan okuyamaz. Kapsül olduğu gibi kalır,
+    /// kenarında uygulamanın renklerinde halka döner; sonra görülene kadar sakin renkli halka kalır.
+    /// </summary>
+    void ShowGlowOnly(IslandNotice notice)
+    {
+        if (_expanded) return; // panel açık: bildirim zaten görülüyor
+        _glowOnly = true;
+        SetGlowColors(notice.Colors);
+        GlowEffect.BlurRadius = 22;
+        PulseGlow(notice.AppId);
+        Animate(GlowLayer, OpacityProperty, 1, 260);
+        StartGlowFlow(notice.Colors);
+        _noticeTimer.Stop();
+        _noticeTimer.Interval = TimeSpan.FromSeconds(3);
+        _noticeTimer.Start();
+    }
+
+    /// <summary>Push: halka iki kez nabız gibi parlar (kutlama efekti); commit: bir kez.</summary>
+    void PulseGlow(string appId)
+    {
+        if (appId is not ("git-push" or "git-commit")) return;
+        GlowEffect.BeginAnimation(DropShadowEffect.BlurRadiusProperty, new DoubleAnimation(22, 44, TimeSpan.FromMilliseconds(280))
+        {
+            AutoReverse = true,
+            BeginTime = TimeSpan.FromMilliseconds(300),
+            RepeatBehavior = new RepeatBehavior(appId == "git-push" ? 2 : 1),
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        });
+    }
+
     void DismissNotice()
     {
         _noticeTimer.Stop();
+        if (_glowOnly)
+        {
+            _glowOnly = false;
+            if (!_expanded) SettleGlow(320);
+            return;
+        }
         if (!_notifying) return;
         _notifying = false;
         _currentNotice = null;
@@ -914,7 +961,7 @@ public partial class MainWindow : Window
     {
         if (_unreadNotice == null) return;
         _unreadNotice = null;
-        if (_notifying) DismissNotice();
+        if (_notifying || _glowOnly) DismissNotice();
         else if (!_expanded) Animate(GlowLayer, OpacityProperty, 0, 300);
     }
 
@@ -1068,6 +1115,27 @@ public partial class MainWindow : Window
 
         Animate(VolumeOsd, OpacityProperty, 0, 100);
         MorphToCollapsed(260);
+    }
+
+    void NotifyText_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.ShowNotificationText = !_settings.ShowNotificationText;
+        SettingsService.Save(_settings);
+        UpdateNotifyButton();
+        Caption.Text = _settings.ShowNotificationText
+            ? "Bildirim mesajları açık"
+            : "Bildirim mesajları gizli: sadece renkli halka";
+        ((App)Application.Current).RefreshSettingsWindow();
+    }
+
+    void UpdateNotifyButton()
+    {
+        bool on = _settings.ShowNotificationText;
+        NotifyGlyph.Text = on ? "" : ""; // zil / üstü çizili zil
+        NotifyGlyph.Foreground = (Brush)FindResource(on ? "TextBrush" : "RecordBrush");
+        NotifyButton.Tag = on
+            ? "Bildirim mesajlarını gizle (sadece renkli halka kalır)"
+            : "Bildirim mesajlarını göster";
     }
 
     void Mic_Click(object sender, RoutedEventArgs e) => _audio.ToggleMic();

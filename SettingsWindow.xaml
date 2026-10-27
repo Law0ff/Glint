@@ -126,6 +126,13 @@
             <TextBlock Style="{StaticResource SectionTitle}" Text="BİLDİRİM BALONLARI"/>
             <Border Style="{StaticResource Panel}">
                 <StackPanel>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Tag="notify-text" Click="Toggle_Click">
+                        <StackPanel>
+                            <TextBlock Text="Mesajları göster"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Kapalıyken balon açılmaz, mesaj ekranda görünmez; kapsül sadece uygulamanın renklerinde parlar. Paneldeki zil düğmesiyle de açılıp kapanır."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <Border Style="{StaticResource Divider}"/>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="claude-notify" Click="Toggle_Click">
                         <StackPanel>
                             <TextBlock Text="Claude Code — iş bitince haber ver"/>
