@@ -58,4 +58,15 @@ public sealed class AppSettings
 
     /// <summary>Çalışılan repoya GitHub'dan yeni commit gelince haber ver.</summary>
     public bool GitIncoming { get; set; } = true;
+
+    /// <summary>Su içme hatırlatıcısı (09:00–18:00 arası).</summary>
+    public bool WaterReminders { get; set; } = true;
+
+    /// <summary>Günlük su ihtiyacı için kilo (kg). Boşsa 70 kg varsayılır.</summary>
+    public double? BodyWeightKg { get; set; }
+
+    /// <summary>WaterDay günü içilen bardak sayısı ve en son gösterilen hatırlatma (gün değişince sıfırlanır).</summary>
+    public string? WaterDay { get; set; }
+    public int WaterGlasses { get; set; }
+    public int WaterLastSlot { get; set; } = -1;
 }

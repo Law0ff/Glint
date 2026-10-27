@@ -102,6 +102,8 @@ public partial class SettingsWindow : Window
         CityBox.Text = _settings.WeatherCity ?? "";
         FocusBox.Text = _settings.FocusMinutes.ToString();
         BreakBox.Text = _settings.BreakMinutes.ToString();
+        WeightBox.Text = _settings.BodyWeightKg?.ToString(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) ?? "";
+        UpdateWaterInfo(_settings.BodyWeightKg);
 
         foreach (var box in FindToggles(this))
         {
@@ -123,6 +125,7 @@ public partial class SettingsWindow : Window
                 "focus-mute" => _settings.FocusMuteNotifications,
                 "git-effects" => _settings.GitEffects,
                 "git-incoming" => _settings.GitIncoming,
+                "water" => _settings.WaterReminders,
                 _ => box.IsChecked,
             };
         }
@@ -209,6 +212,7 @@ public partial class SettingsWindow : Window
                 case "focus-mute": _settings.FocusMuteNotifications = on; break;
                 case "git-effects": _settings.GitEffects = on; break;
                 case "git-incoming": _settings.GitIncoming = on; break;
+                case "water": _settings.WaterReminders = on; break;
                 case "startup": StartupService.SetEnabled(on); return;
             }
         }
@@ -252,6 +256,30 @@ public partial class SettingsWindow : Window
         _settings.FocusMinutes = focus;
         _settings.BreakMinutes = rest;
         Commit();
+    }
+
+    void WeightBox_Commit(object sender, RoutedEventArgs e)
+    {
+        string text = WeightBox.Text.Trim().Replace(',', '.');
+        double? weight = double.TryParse(text, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out double kg) && kg is > 20 and < 300
+            ? Math.Round(kg, 1) : null;
+        WeightBox.Text = weight?.ToString(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) ?? "";
+        UpdateWaterInfo(weight);
+        if (weight == _settings.BodyWeightKg) return;
+        _settings.BodyWeightKg = weight;
+        Commit();
+    }
+
+    /// <summary>Kiloya göre günlük hedef ve hatırlatma aralığı (kilo × 33 ml).</summary>
+    void UpdateWaterInfo(double? weight)
+    {
+        int goal = WaterReminder.DailyGoalMl(weight);
+        int glasses = WaterReminder.GlassesFor(goal);
+        var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        WaterInfo.Text = $"Günlük hedef {(goal / 1000.0).ToString("0.0", culture)} L · {glasses} bardak (250 ml) · " +
+                         $"~{(int)WaterReminder.IntervalFor(glasses).TotalMinutes} dk'da bir" +
+                         (weight == null ? " (kilo girilmedi, 70 kg varsayıldı)" : "");
     }
 
     void TextBox_EnterCommits(object sender, KeyEventArgs e)

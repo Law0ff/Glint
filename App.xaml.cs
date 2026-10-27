@@ -43,6 +43,7 @@ public partial class App : Application
         // Geliştirme: bildirim animasyonlarını gerçek mesaj beklemeden görmek için
         if (Array.IndexOf(e.Args, "--demo-slack") >= 0) RunLater(5, () => _window.DemoSlackNotification());
         if (Array.IndexOf(e.Args, "--demo-claude") >= 0) RunLater(5, () => _window.DemoClaudeNotification());
+        if (Array.IndexOf(e.Args, "--demo-water") >= 0) RunLater(5, () => _window.DemoWaterReminder());
     }
 
     static void RunLater(double seconds, Action action)

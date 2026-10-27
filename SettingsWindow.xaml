@@ -104,6 +104,7 @@
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="w:media" Content="Çalan müzik" Click="Toggle_Click"/>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="w:slack" Content="Slack son mesaj" Click="Toggle_Click"/>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="w:note" Content="Hızlı not" Click="Toggle_Click"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Tag="w:water" Content="Su takibi" Click="Toggle_Click"/>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="w:volume" Content="Sağda dikey ses çubuğu" Click="Toggle_Click"/>
                     <Border Style="{StaticResource Divider}"/>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="weather" Content="Saatin altında hava durumu" Click="Toggle_Click"/>
@@ -228,6 +229,31 @@
                     <TextBox x:Name="BreakBox" Grid.Row="2" Grid.Column="1" Style="{StaticResource DarkTextBox}"
                              LostFocus="PomodoroBox_Commit" KeyDown="TextBox_EnterCommits"/>
                 </Grid>
+            </Border>
+
+            <!-- ===== Su ===== -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="SU HATIRLATICI"/>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Tag="water" Click="Toggle_Click">
+                        <StackPanel>
+                            <TextBlock Text="Su içmeyi hatırlat (09:00–18:00)"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Kapsül mavi halkalı bir balona dönüşür; içince balona tıkla, bardak sayılır. Hedefe ulaşınca hatırlatmaz."/>
+                        </StackPanel>
+                    </CheckBox>
+                    <Grid Margin="0,4,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Kilon (kg)"/>
+                            <TextBlock x:Name="WaterInfo" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                        <TextBox x:Name="WeightBox" Grid.Column="1" Style="{StaticResource DarkTextBox}"
+                                 LostFocus="WeightBox_Commit" KeyDown="TextBox_EnterCommits"/>
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <!-- ===== Genel ===== -->

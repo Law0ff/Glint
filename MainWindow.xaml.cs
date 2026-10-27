@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     const double ExpandedWidth = 900, ExpandedRadius = 28;
     const double ContentWidth = ExpandedWidth - 32; // iç kenar boşlukları hariç
     const double UsageCardWidth = 190, ClockCardWidth = 150, PomodoroCardWidth = 164, MinMediaWidth = 260, CardGap = 10;
+    const double WaterCardWidth = 168;
     const double NotifyWidth = 420, NotifyHeight = 64, NotifyRadius = 24;
     const double OsdWidth = 320, OsdHeight = 38, OsdRadius = 19;
     const double UnreadGlowOpacity = 0.85;
@@ -67,6 +68,8 @@ public partial class MainWindow : Window
     static readonly Color[] ScreenshotColors = HexColors("#FFFFFF", "#8E8E93", "#5AC8FA");
     static readonly Color[] AudioColors = HexColors("#5AC8FA", "#0A84FF", "#FFFFFF");
     static readonly Color[] FocusColors = HexColors("#FF6B5E", "#FF9F0A", "#FFD60A");
+    static readonly Color[] WaterColors = HexColors("#4FC3F7", "#29B6F6", "#0288D1", "#B3E5FC");
+    static readonly ImageSource WaterIcon = CreateWaterIcon();
     static readonly Color[] GitColors = HexColors("#2DA44E", "#3FB950", "#58A6FF", "#FFFFFF");
     static readonly Color[] GitIncomingColors = HexColors("#A371F7", "#8957E5", "#58A6FF");
     static readonly ImageSource GitHubIcon = CreateGitHubIcon();
@@ -76,6 +79,8 @@ public partial class MainWindow : Window
     readonly ObservableCollection<DockItemView> _items = new();
     readonly MediaService _media;
     readonly PomodoroTimer _pomodoro;
+    readonly WaterReminder _water;
+    readonly DateTime _startedUtc = DateTime.UtcNow;
     readonly AudioService _audio;
     readonly ClaudeEventService _claudeEvents;
     readonly ClaudeSessionWatcher _claudeSessions;
@@ -126,6 +131,7 @@ public partial class MainWindow : Window
         _git = new GitWatcher(Dispatcher);
         _screenshots = new ScreenshotWatcher(Dispatcher);
         _pomodoro = new PomodoroTimer(_settings.FocusMinutes, _settings.BreakMinutes);
+        _water = new WaterReminder(() => _settings); // ayarlar yeniden yüklenince de güncel nesneyi kullanır
 
         Island.Background = _islandBrush;
         ApplyIslandOpacity(_settings.IslandOpacity);
@@ -144,6 +150,7 @@ public partial class MainWindow : Window
 
         MediaCard.Attach(_media);
         PomodoroCard.Attach(_pomodoro);
+        WaterCard.Attach(_water);
         ClaudeCard.Attach(_claude);
         ChatGptCard.Attach(_codex);
         SlackCard.Attach(_notifications);
@@ -348,6 +355,7 @@ public partial class MainWindow : Window
     {
         ApplyIslandOpacity(_settings.IslandOpacity);
         UpdateNotifyButton();
+        _water.NotifyChanged(); // kilo değişmiş olabilir: hedef yeniden hesaplanır
         _pomodoro.SetDurations(_settings.FocusMinutes, _settings.BreakMinutes);
         _weather.Refresh(TimeSpan.Zero, _settings.WeatherCity);
         ClockCard.ShowWeather = _settings.ShowWeather;
@@ -404,6 +412,8 @@ public partial class MainWindow : Window
         var row2Cards = new List<(FrameworkElement, GridLength, string?)>();
         if (!mediaInRow1) row2Cards.Add((MediaCard, star, "media"));
         row2Cards.Add((SlackCard, star, "slack"));
+        bool row2HasOthers = (!mediaInRow1 && WidgetVisible("media")) || WidgetVisible("slack") || WidgetVisible("note");
+        row2Cards.Add((WaterCard, row2HasOthers ? new GridLength(WaterCardWidth) : star, "water"));
         row2Cards.Add((NoteCard, star, "note"));
         bool row2 = LayoutRow(Row2Grid, row2Cards.ToArray());
 
@@ -810,7 +820,7 @@ public partial class MainWindow : Window
 
     /// <summary>Senin kendi yaptığın işlemin sonucu (commit, push, ekran görüntüsü...): "okunmamış" halka bırakmaz.</summary>
     static bool IsOwnAction(string appId) =>
-        appId is "git-commit" or "git-push" or "screenshot" or "audio" or "focus";
+        appId is "git-commit" or "git-push" or "screenshot" or "audio" or "focus" or "water-log";
 
     void Notify(IslandNotice notice)
     {
@@ -864,7 +874,29 @@ public partial class MainWindow : Window
         else Notify(notice);
     }
 
-    static string AppName(string id) => NotificationApp.All.FirstOrDefault(a => a.Id == id)?.Name ?? id;
+    /// <summary>Su vakti balonu; tıklamak "içtim" demek (bardak sayılır).</summary>
+    void ShowWaterReminder()
+    {
+        Notify(new IslandNotice("water", "Su vakti",
+            $"Bir bardak su iç · bugün {_water.Glasses}/{_water.TargetGlasses} bardak · içince tıkla",
+            null, WaterIcon, WaterColors, DrinkFromNotice, IntPtr.Zero));
+    }
+
+    void DrinkFromNotice()
+    {
+        _water.AddGlass();
+        var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        Notify(new IslandNotice("water-log", "Afiyet olsun",
+            $"Bugün {_water.Glasses}/{_water.TargetGlasses} bardak · " +
+            $"{(_water.DrunkMl / 1000.0).ToString("0.0", culture)} / {(_water.GoalMl / 1000.0).ToString("0.0", culture)} L",
+            null, WaterIcon, WaterColors, () => Expand(), IntPtr.Zero));
+    }
+
+    /// <summary>Geliştirme: su hatırlatmasını saatini beklemeden göster (Glint.exe --demo-water).</summary>
+    public void DemoWaterReminder() => ShowWaterReminder();
+
+    static string AppName(string id) =>
+        id == "water" ? "Su hatırlatması" : NotificationApp.All.FirstOrDefault(a => a.Id == id)?.Name ?? id;
 
     /// <summary>Kapsül, Dynamic Island gibi bildirim balonuna dönüşür; kenarında uygulamanın renklerinde halka döner.</summary>
     void ShowNotice(IslandNotice notice)
@@ -1201,6 +1233,11 @@ public partial class MainWindow : Window
         // Bildirimler: yerel veritabanı, sorgusu ~1 ms. Yeni mesajı kapalıyken de yakalamak için 2 sn'de bir bak.
         if (++_clockTicks % 2 == 0) _notifications.Refresh();
 
+        // Su: sırası gelen hatırlatma. Panel açıkken bekler; açılışta da biraz bekler ki
+        // (ör. bilgisayar 09:20'de açılınca) açılış animasyonuyla çakışıp kaybolmasın.
+        if (!_expanded && DateTime.UtcNow - _startedUtc > TimeSpan.FromSeconds(45) && _water.TakeDue(now))
+            ShowWaterReminder();
+
         if (_expanded)
         {
             ClockCard.Update(now);
@@ -1208,6 +1245,7 @@ public partial class MainWindow : Window
             ClaudeCard.Render();   // "2 sa 13 dk" geri sayımı
             ChatGptCard.Render();
             SlackCard.Render();    // "5 dk önce"
+            WaterCard.Render();    // "Sonraki 14:15"
 
             // Claude/ChatGPT: ağ isteği, dakikada en fazla bir.
             _claude.Refresh(TimeSpan.FromSeconds(60));
@@ -1752,6 +1790,17 @@ public partial class MainWindow : Window
             ".68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95" +
             ".29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z");
         var image = new DrawingImage(new GeometryDrawing(Brushes.White, null, geometry));
+        image.Freeze();
+        return image;
+    }
+
+    /// <summary>Su damlası — su hatırlatmasının ikonu.</summary>
+    static ImageSource CreateWaterIcon()
+    {
+        var geometry = Geometry.Parse("M12,1 C12,1 3,11.5 3,16 A9,9 0 0 0 21,16 C21,11.5 12,1 12,1 Z");
+        var brush = new LinearGradientBrush(Color.FromRgb(0x81, 0xD4, 0xFA), Color.FromRgb(0x02, 0x88, 0xD1), 90);
+        brush.Freeze();
+        var image = new DrawingImage(new GeometryDrawing(brush, null, geometry));
         image.Freeze();
         return image;
     }

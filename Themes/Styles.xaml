@@ -17,6 +17,7 @@
     <SolidColorBrush x:Key="ClaudeBrush" Color="#FFD97757"/>
     <SolidColorBrush x:Key="ChatGptBrush" Color="#FF10A37F"/>
     <SolidColorBrush x:Key="NoteBrush" Color="#FFFFD60A"/>
+    <SolidColorBrush x:Key="WaterBrush" Color="#FF4FC3F7"/>
     <SolidColorBrush x:Key="RecordBrush" Color="#FFFF453A"/>
     <Color x:Key="SlackPink">#FFE01E5A</Color>
     <SolidColorBrush x:Key="DangerBrush" Color="#FFFF453A"/>

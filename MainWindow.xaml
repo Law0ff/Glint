@@ -232,6 +232,7 @@
                     <Grid x:Name="Row2Grid" Grid.Row="3" Margin="0,10,0,0">
                         <w:MediaWidget x:Name="MediaCard"/>
                         <w:SlackWidget x:Name="SlackCard"/>
+                        <w:WaterWidget x:Name="WaterCard"/>
                         <w:NoteWidget x:Name="NoteCard"/>
                     </Grid>
 
