@@ -53,16 +53,39 @@ public partial class SettingsWindow : Window
 
     void BuildAppToggles()
     {
+        // Teşhis: uygulamanın bildirimleri Windows'a ulaşıyor mu? (Glint onları oradan okur)
+        Dictionary<string, DateTime> latest;
+        try { latest = NotificationWatcher.LatestArrivals(); }
+        catch (Exception ex) { App.Log(ex); latest = new(); }
+
         foreach (var app in NotificationApp.All)
         {
+            var label = new StackPanel();
+            label.Children.Add(new TextBlock { Text = app.Name });
+            label.Children.Add(new TextBlock
+            {
+                Style = (Style)FindResource("Hint"),
+                Text = latest.TryGetValue(app.Id, out var at)
+                    ? "Son bildirim: " + Ago(at)
+                    : "Windows bildirim merkezinde bildirimi yok",
+            });
             AppToggles.Children.Add(new CheckBox
             {
                 Style = (Style)FindResource("ToggleSwitch"),
                 Tag = "n:" + app.Id,
-                Content = app.Name,
+                Content = label,
             });
         }
         foreach (CheckBox box in AppToggles.Children) box.Click += Toggle_Click;
+    }
+
+    static string Ago(DateTime time)
+    {
+        var ago = DateTime.Now - time;
+        if (ago < TimeSpan.FromMinutes(1)) return "şimdi";
+        if (ago < TimeSpan.FromHours(1)) return $"{(int)ago.TotalMinutes} dk önce";
+        if (ago < TimeSpan.FromDays(1)) return $"{(int)ago.TotalHours} sa önce";
+        return $"{(int)ago.TotalDays} gün önce";
     }
 
     public void RefreshValues()

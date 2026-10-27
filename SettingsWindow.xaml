@@ -148,7 +148,7 @@
                     <Border Style="{StaticResource Divider}"/>
                     <StackPanel x:Name="AppToggles"/>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,10"
-                               Text="Masaüstü uygulamaları ve tarayıcıdaki web sürümleri (ör. WhatsApp Web) desteklenir. Uygulamanın Windows bildirimleri açık olmalı."/>
+                               Text="Masaüstü uygulamaları ve tarayıcıdaki web sürümleri (ör. WhatsApp Web) desteklenir. Glint mesajları Windows bildirim merkezinden okur: bir uygulamada &quot;bildirimi yok&quot; yazıyorsa Windows Ayarlar → Bildirimler'de o uygulama açık olmalı. Slack'te ayrıca Tercihler → Bildirimler → &quot;Deliver notifications via&quot; Windows Action Center olmalı."/>
                     <Border Style="{StaticResource Divider}"/>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="audio-device" Click="Toggle_Click">
                         <StackPanel>

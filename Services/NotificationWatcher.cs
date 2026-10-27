@@ -35,13 +35,10 @@ public sealed class NotificationWatcher
         "SELECT n.ArrivalTime, h.PrimaryId, CAST(n.Payload AS TEXT) FROM Notification n " +
         "JOIN NotificationHandler h ON n.HandlerId = h.RecordId WHERE n.Type = 'toast' ";
 
-    static readonly string WalPath = DatabasePath + "-wal";
-
     long _lastSeen = -1;
     long _lastSlackArrival = -1;
     bool _busy;
-    (long, long, long) _stamp;
-    DateTime _lastQueryUtc;
+    DateTime _lastSlackCheckUtc;
 
     public AppNotification? LatestSlack { get; private set; }
 
@@ -51,32 +48,32 @@ public sealed class NotificationWatcher
     /// <summary>Tanınan bir uygulamadan yeni bildirim geldi.</summary>
     public event Action<AppNotification>? Arrived;
 
-    sealed record PollResult(long LastSeen, List<AppNotification> New, AppNotification? LatestSlack);
+    sealed record PollResult(long LastSeen, List<AppNotification> New, AppNotification? LatestSlack, bool SlackChecked);
 
     public async void Refresh()
     {
         if (_busy) return;
-
-        // Veritabanı değişmediyse sorgulama (Windows yeni bildirimi -wal dosyasına yazar).
-        // Dosya zamanına körü körüne güvenmemek için yarım dakikada bir yine de bakılır.
-        var stamp = ChangeStamp();
-        if (_lastSeen >= 0 && stamp == _stamp && DateTime.UtcNow - _lastQueryUtc < TimeSpan.FromSeconds(30)) return;
-
         _busy = true;
         try
         {
+            // Yeni bildirim sorgusu her seferinde (~1 ms). Dosya değişim zamanına güvenip atlamak bazı
+            // bilgisayarlarda birkaç saniye görünüp silinen bildirimleri kaçırıyordu.
+            // Son Slack mesajı (kart için) yeni bildirim gelince ve silinenler için yarım dakikada bir yenilenir.
             bool firstRun = _lastSeen < 0;
-            var result = await Task.Run(() => Poll(_lastSeen));
+            bool checkSlack = firstRun || DateTime.UtcNow - _lastSlackCheckUtc > TimeSpan.FromSeconds(30);
+            var result = await Task.Run(() => Poll(_lastSeen, checkSlack));
             _lastSeen = result.LastSeen;
-            _stamp = stamp;
-            _lastQueryUtc = DateTime.UtcNow;
 
-            long slackArrival = result.LatestSlack?.ArrivalTicks ?? 0;
-            if (slackArrival != _lastSlackArrival)
+            if (result.SlackChecked)
             {
-                _lastSlackArrival = slackArrival;
-                LatestSlack = result.LatestSlack;
-                SlackChanged?.Invoke();
+                _lastSlackCheckUtc = DateTime.UtcNow;
+                long slackArrival = result.LatestSlack?.ArrivalTicks ?? 0;
+                if (slackArrival != _lastSlackArrival)
+                {
+                    _lastSlackArrival = slackArrival;
+                    LatestSlack = result.LatestSlack;
+                    SlackChanged?.Invoke();
+                }
             }
 
             // İlk okumada var olan bildirimler "yeni" değildir, sadece başlangıç noktasıdır.
@@ -93,23 +90,26 @@ public sealed class NotificationWatcher
         }
     }
 
-    static (long, long, long) ChangeStamp()
+    /// <summary>
+    /// Uygulama başına Windows bildirim merkezindeki en son bildirimin zamanı. Ayarlarda teşhis için:
+    /// bir uygulama burada hiç yoksa bildirimleri Windows'a gitmiyordur (ör. Slack'in kendi bildirim penceresi seçili).
+    /// </summary>
+    public static Dictionary<string, DateTime> LatestArrivals()
     {
-        try
+        var latest = new Dictionary<string, DateTime>();
+        if (!File.Exists(DatabasePath)) return latest;
+        foreach (var row in Sqlite.Query(DatabasePath, Select + "ORDER BY n.ArrivalTime DESC LIMIT 300"))
         {
-            var wal = new FileInfo(WalPath);
-            return (File.GetLastWriteTimeUtc(DatabasePath).Ticks,
-                wal.Exists ? wal.LastWriteTimeUtc.Ticks : 0, wal.Exists ? wal.Length : 0);
+            if (!long.TryParse(row[0], out long arrival)) continue;
+            var app = NotificationApp.Classify(row[1] ?? "", row[2] ?? "", out _);
+            if (app != null && !latest.ContainsKey(app.Id)) latest[app.Id] = DateTime.FromFileTimeUtc(arrival).ToLocalTime();
         }
-        catch
-        {
-            return default;
-        }
+        return latest;
     }
 
-    static PollResult Poll(long lastSeen)
+    static PollResult Poll(long lastSeen, bool checkSlack)
     {
-        if (!File.Exists(DatabasePath)) return new PollResult(Math.Max(lastSeen, 0), new(), null);
+        if (!File.Exists(DatabasePath)) return new PollResult(Math.Max(lastSeen, 0), new(), null, false);
 
         var fresh = new List<AppNotification>();
         long newLast = lastSeen;
@@ -132,12 +132,16 @@ public sealed class NotificationWatcher
         }
 
         AppNotification? latestSlack = null;
-        foreach (var row in Sqlite.Query(DatabasePath, Select + "AND h.PrimaryId LIKE '%slack%' ORDER BY n.ArrivalTime DESC LIMIT 1"))
+        bool slackChecked = checkSlack || newLast != lastSeen;
+        if (slackChecked)
         {
-            if (long.TryParse(row[0], out long arrival)) latestSlack = Parse(arrival, row[1] ?? "", row[2]);
+            foreach (var row in Sqlite.Query(DatabasePath, Select + "AND h.PrimaryId LIKE '%slack%' ORDER BY n.ArrivalTime DESC LIMIT 1"))
+            {
+                if (long.TryParse(row[0], out long arrival)) latestSlack = Parse(arrival, row[1] ?? "", row[2]);
+            }
         }
 
-        return new PollResult(newLast, fresh, latestSlack);
+        return new PollResult(newLast, fresh, latestSlack, slackChecked);
     }
 
     // Toast XML: <header title="çalışma alanı"/> ... <text>Başlık</text><text>Mesaj</text>

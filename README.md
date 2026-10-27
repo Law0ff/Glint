@@ -46,7 +46,7 @@ Inspired by [CoolDock](https://cooldock.app/) for macOS. Built with C# / WPF on 
 
 **Quality of life**
 - Hides itself in fullscreen games and videos · multi-monitor (pick the screen) · optional "reserve space" so maximized windows start below the pill · settings window · tray icon · start with Windows.
-- **Lightweight:** idle it uses well under 1% of a single CPU core, about 2% while music is playing. The panel isn't drawn at all while it's closed, and background checks only run when something actually changed.
+- **Lightweight:** idle it uses well under 1% of a single CPU core, about 2% while music is playing. The panel isn't drawn at all while it's closed, and background checks are tiny (the notification check takes under a millisecond).
 
 ## Privacy & how it works
 
@@ -139,7 +139,7 @@ bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan 
 - **Odak modu:** Pomodoro odak süresinde bildirimler susar, bitince özet gelir.
 - **Mesajları gizle:** paneldeki zile bir tık; balon açılmaz, mesajların ekranda (ekran paylaşımında bile) görünmez. Kapsül sadece uygulamanın renklerinde parlar.
 - **Diğer:** ses göstergesi ve kapsülde tekerlekle ses ayarı · tam ekran oyun/videoda gizlenme · çoklu monitör · ekranın üstünden yer ayırma · ayarlar penceresi · Windows ile başlatma.
-- **Hafif:** boşta tek bir işlemci çekirdeğinin %1'inden çok daha azını, müzik çalarken %2 civarını kullanır. Panel kapalıyken hiç çizilmez; arka plan kontrolleri sadece bir şey değiştiğinde çalışır.
+- **Hafif:** boşta tek bir işlemci çekirdeğinin %1'inden çok daha azını, müzik çalarken %2 civarını kullanır. Panel kapalıyken hiç çizilmez; arka plan kontrolleri çok küçüktür (bildirim kontrolü bir milisaniyeden kısa sürer).
 
 ### Gizlilik
 Her şey bilgisayarında çalışır; telemetri ve hesap yok. Bildirimler Windows'un yerel bildirim kaydından okunur
