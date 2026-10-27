@@ -12,6 +12,10 @@ public static class Program
         if (args.Length > 0 && args[0] == "--hook")
             return HookRelay.Run(args);
 
+        // Kaldırıcı: bu kopyaya ait başlangıç kaydını ve Claude Code hook'unu temizle
+        if (args.Length > 0 && args[0] == "--uninstall")
+            return UninstallCleanup.Run();
+
         var app = new App();
         app.InitializeComponent();
         return app.Run();

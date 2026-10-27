@@ -42,7 +42,7 @@ Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
 - [x] GitHub: commit/push efekti (tüm repolar, reflog), çalışılan repoya gelen commit (ls-remote + fetch, ~3 dk; erişilemeyen repo 30 dk bekler)
 - [ ] Pano geçmişi widget'ı
 - [ ] Hızlı ayarlar: ses seviyesi, mikrofon sessize alma, Wi-Fi/Bluetooth kısayolları
-- [ ] Gerçek .ico uygulama ikonu
+- [x] Gerçek .ico uygulama ikonu
 
 ## Faz 3: Widget ekosistemi
 - [ ] Widget'ları eklenti mimarisine taşıma (IWidget arayüzü, yerleşimi kullanıcı belirler)
@@ -52,7 +52,10 @@ Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
 
 ## Faz 4: Dağıtım
 - [x] Sabit klasöre kurulum: `install.ps1` → `%LocalAppData%\Programs\Glint` + Başlat menüsü kısayolu (güncellemek için tekrar çalıştır)
-- [ ] Kurulum paketi (MSIX veya Inno Setup) ve otomatik güncelleme
+- [x] Kurulum paketi: `build-installer.ps1` → `Glint-Setup-<sürüm>.exe` (Inno Setup; yönetici izni ve .NET gerektirmez,
+      kaldırınca başlangıç kaydı ve Claude hook'u temizlenir)
+- [ ] Otomatik güncelleme (GitHub Releases'tan)
+- [ ] Kod imzalama (SmartScreen uyarısı çıkmasın)
 - [ ] Lisans / satış altyapısı
 
 ## Geliştirme

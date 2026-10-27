@@ -7,7 +7,7 @@ namespace Glint.Services;
 /// <summary>Kurulum bilgisi: Glint sabit klasörden mi (kurulu) yoksa derleme klasöründen mi (geliştirme) çalışıyor.</summary>
 public static class AppInfo
 {
-    /// <summary>install.ps1'in kurduğu yer.</summary>
+    /// <summary>Yükleyicinin (Glint-Setup) ve install.ps1'in kurduğu yer.</summary>
     public static string InstallFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Glint");
 

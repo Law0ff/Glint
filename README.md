@@ -64,25 +64,31 @@ Everything runs locally. There is no telemetry and no account.
 
 Settings, dock items, the shelf and your note are stored in `%AppData%\Glint`.
 
-## Requirements
-
-- Windows 10 (version 2004 / build 19041) or Windows 11
-- [.NET 9 SDK](https://dotnet.microsoft.com/download) (to build) — the app itself needs the .NET 9 Desktop Runtime
-- `git` on PATH for the GitHub features
-- Optional: Claude Code and/or Codex CLI for the usage widgets, `ffmpeg` for recording the demo
-
 ## Install
+
+Download **`Glint-Setup-<version>.exe`** from [Releases](https://github.com/Law0ff/Glint/releases/latest) and run it.
+No admin rights and no .NET installation needed. It installs to `%LocalAppData%\Programs\Glint`, adds a Start menu
+shortcut and can start Glint with Windows. Run a newer setup to update; uninstall from **Settings → Apps**
+(your settings in `%AppData%\Glint` are kept).
+
+> The installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC".
+> Click **More info → Run anyway**.
+
+Open **Settings** from the tray icon or the ⚙ button in the panel.
+
+**Requirements:** Windows 10 (version 2004 / build 19041) or Windows 11, x64. `git` on PATH for the GitHub features.
+Optional: Claude Code and/or Codex CLI for the usage widgets.
+
+## Development
+
+Building needs the [.NET 9 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 git clone https://github.com/Law0ff/Glint.git
 cd Glint
-powershell -ExecutionPolicy Bypass -File install.ps1
+powershell -ExecutionPolicy Bypass -File install.ps1          # build and install this copy
+powershell -ExecutionPolicy Bypass -File build-installer.ps1  # build Glint-Setup-<version>.exe (needs Inno Setup 6)
 ```
-
-This builds a Release version, installs it to `%LocalAppData%\Programs\Glint`, adds a Start menu shortcut and starts it.
-Run the same script again to update. Open **Settings** from the tray icon or the ⚙ button in the panel.
-
-## Development
 
 ```powershell
 dotnet build
@@ -140,13 +146,16 @@ kullanır; bu uç noktalar **resmi olarak belgelenmemiştir** ve değişebilir. 
 gelen commit'ler için çalıştığın dalda `git fetch` yapar; çalışma dosyalarına dokunmaz.
 
 ### Kurulum
-```powershell
-git clone https://github.com/Law0ff/Glint.git
-cd Glint
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
-`%LocalAppData%\Programs\Glint` klasörüne kurar ve Başlat menüsüne ekler; güncellemek için betiği tekrar çalıştır.
-Gerekenler: Windows 10 (19041+) veya 11, .NET 9 SDK, GitHub özellikleri için `git`.
+[Releases](https://github.com/Law0ff/Glint/releases/latest) sayfasından **`Glint-Setup-<sürüm>.exe`** dosyasını indirip çalıştır.
+Yönetici izni ve .NET kurulumu gerekmez; `%LocalAppData%\Programs\Glint` klasörüne kurar, Başlat menüsüne ekler ve
+istersen Windows ile başlatır. Güncellemek için yeni sürümün kurulumunu çalıştır; kaldırmak için **Ayarlar → Uygulamalar**
+(ayarların `%AppData%\Glint` içinde kalır).
+
+> Yükleyici henüz imzalı değil; Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir.
+> **Ek bilgi → Yine de çalıştır**'a tıkla.
+
+Gerekenler: Windows 10 (19041+) veya 11, x64; GitHub özellikleri için `git`.
+Kaynaktan derlemek için .NET 9 SDK: `install.ps1` bu kopyayı kurar, `build-installer.ps1` yükleyiciyi üretir (Inno Setup 6 gerekir).
 
 ### Lisans
 [Apache 2.0](LICENSE)
