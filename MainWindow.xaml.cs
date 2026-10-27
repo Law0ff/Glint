@@ -61,9 +61,10 @@ public partial class MainWindow : Window
     /// <summary>
     /// Balonda gösterilecek bildirim. <paramref name="ClearWhenForeground"/> öne gelince "görüldü" sayılır;
     /// <paramref name="DragPath"/> doluysa balon sürüklenip dosya olarak bırakılabilir (ekran görüntüsü).
+    /// <paramref name="Drink"/> doluysa balonda tıklanabilir bir bardak çıkar (su hatırlatması: "içtim").
     /// </summary>
     sealed record IslandNotice(string AppId, string Title, string Body, ImageSource? Avatar, ImageSource? Icon,
-        Color[] Colors, Action Open, IntPtr ClearWhenForeground, string? DragPath = null);
+        Color[] Colors, Action Open, IntPtr ClearWhenForeground, string? DragPath = null, Action? Drink = null);
 
     static readonly Color[] ScreenshotColors = HexColors("#FFFFFF", "#8E8E93", "#5AC8FA");
     static readonly Color[] AudioColors = HexColors("#5AC8FA", "#0A84FF", "#FFFFFF");
@@ -185,6 +186,7 @@ public partial class MainWindow : Window
         _shellWatch.Tick += (_, _) => OnShellWatch();
         _noticeTimer.Tick += (_, _) => DismissNotice();
         _osdTimer.Tick += (_, _) => HideOsd();
+        Toast.GlassClicked += OnGlassClicked;
         _compactDelay.Tick += (_, _) =>
         {
             _compactDelay.Stop();
@@ -561,6 +563,7 @@ public partial class MainWindow : Window
             _noticeTimer.Stop();
             Animate(Toast, OpacityProperty, 0, 90);
             Toast.IsHitTestVisible = false;
+            Toast.StopWaves();
         }
         if (_osdVisible)
         {
@@ -632,9 +635,14 @@ public partial class MainWindow : Window
         if (Island == null) return;
         Island.CornerRadius = new CornerRadius(0, 0, radius, radius);
         UpdateExpandedClip();
+        UpdateWaterFlowGeometry();
     }
 
-    void Island_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateExpandedClip();
+    void Island_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateExpandedClip();
+        UpdateWaterFlowGeometry();
+    }
 
     /// <summary>Açık içeriği adanın o anki şekliyle kırpar (üst köşeler ekran kenarında kaldığı için yukarı taşırılır).</summary>
     void UpdateExpandedClip()
@@ -877,9 +885,79 @@ public partial class MainWindow : Window
     /// <summary>Su vakti balonu; tıklamak "içtim" demek (bardak sayılır).</summary>
     void ShowWaterReminder()
     {
-        Notify(new IslandNotice("water", "Su vakti",
-            $"Bir bardak su iç · bugün {_water.Glasses}/{_water.TargetGlasses} bardak · içince tıkla",
-            null, WaterIcon, WaterColors, DrinkFromNotice, IntPtr.Zero));
+        Notify(new IslandNotice("water", "Su vakti · bir bardak iç",
+            $"Bugün {_water.Glasses}/{_water.TargetGlasses} bardak · içince bardağa tıkla",
+            null, WaterIcon, WaterColors, () => Expand(), IntPtr.Zero, Drink: DrinkFromNotice));
+    }
+
+    /// <summary>Balondaki bardağa tıklandı: bardak dolsun, sonra "içtim" sayılsın (balon yerinde "Afiyet olsun"a döner).</summary>
+    async void OnGlassClicked()
+    {
+        if (_currentNotice?.Drink is not { } drink) return;
+        _noticeTimer.Stop();
+        _unreadNotice = null;
+        await System.Threading.Tasks.Task.Delay(420);
+        drink();
+    }
+
+    bool _waterFlowing;
+
+    /// <summary>Su hatırlatmasında kapsülün kenarında su akar (balonda da, zil kapalıyken kapsülde de).</summary>
+    void UpdateWaterFlow(string appId)
+    {
+        if (appId is "water" or "water-log") StartWaterFlow();
+        else StopWaterFlow();
+    }
+
+    void StartWaterFlow()
+    {
+        if (_waterFlowing) return;
+        _waterFlowing = true;
+        UpdateWaterFlowGeometry();
+        WaterFlowLayer.Visibility = Visibility.Visible;
+        Animate(WaterFlowLayer, OpacityProperty, 1, 300);
+        // Damlacıklar çizgi boyunca akar (desen 10 kalınlıkta bir tekrar eder: 3 tekrar = kesintisiz döngü), parlak dalga çapraz kayar
+        WaterDrops.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty,
+            new DoubleAnimation(0, -30, TimeSpan.FromSeconds(1.1)) { RepeatBehavior = RepeatBehavior.Forever });
+        WaterShimmer.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(0, 0.7, TimeSpan.FromSeconds(1.3)) { RepeatBehavior = RepeatBehavior.Forever });
+    }
+
+    void StopWaterFlow()
+    {
+        if (!_waterFlowing) return;
+        _waterFlowing = false;
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(250));
+        fade.Completed += (_, _) =>
+        {
+            if (_waterFlowing) return; // bu arada yeniden başladıysa dokunma
+            WaterDrops.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty, null);
+            WaterShimmer.BeginAnimation(TranslateTransform.XProperty, null);
+            WaterFlowLayer.Visibility = Visibility.Collapsed; // görünmeyen animasyon çizim yaptırmasın
+        };
+        WaterFlowLayer.BeginAnimation(OpacityProperty, fade);
+    }
+
+    /// <summary>Akış çizgisi adanın o anki şeklini izler: sol üstten aşağı, alt köşeleri dolaşıp sağdan yukarı.</summary>
+    void UpdateWaterFlowGeometry()
+    {
+        if (!_waterFlowing || WaterStream == null) return;
+        double w = Island.ActualWidth, h = Island.ActualHeight;
+        const double inset = 0.8;
+        double r = Math.Min(Radius, Math.Min(h, w / 2));
+        if (w <= 0 || h <= 0 || r <= inset) return;
+
+        var arc = new Size(r - inset, r - inset);
+        var figure = new PathFigure { StartPoint = new Point(inset, 0) };
+        figure.Segments.Add(new LineSegment(new Point(inset, h - r), true));
+        figure.Segments.Add(new ArcSegment(new Point(r, h - inset), arc, 0, false, SweepDirection.Counterclockwise, true));
+        figure.Segments.Add(new LineSegment(new Point(w - r, h - inset), true));
+        figure.Segments.Add(new ArcSegment(new Point(w - inset, h - r), arc, 0, false, SweepDirection.Counterclockwise, true));
+        figure.Segments.Add(new LineSegment(new Point(w - inset, 0), true));
+        var geometry = new PathGeometry(new[] { figure });
+        geometry.Freeze();
+        WaterStream.Data = geometry;
+        WaterDrops.Data = geometry;
     }
 
     void DrinkFromNotice()
@@ -892,8 +970,38 @@ public partial class MainWindow : Window
             null, WaterIcon, WaterColors, () => Expand(), IntPtr.Zero));
     }
 
-    /// <summary>Geliştirme: su hatırlatmasını saatini beklemeden göster (Glint.exe --demo-water).</summary>
-    public void DemoWaterReminder() => ShowWaterReminder();
+    /// <summary>
+    /// Geliştirme: su hatırlatmasını saatini beklemeden göster (Glint.exe --demo-water). --loop ile 9 sn'de bir
+    /// 8 kez, sırayla mesajlı balon ve sadece halka. Gerçek sayaca dokunmaz.
+    /// </summary>
+    public void DemoWaterReminder(int times = 1)
+    {
+        int shown = 0;
+        void ShowOnce()
+        {
+            if (_expanded) return; // panel açıkken bekle
+            bool saved = _settings.ShowNotificationText;
+            if (times > 1) _settings.ShowNotificationText = shown % 2 == 0;
+            int target = _water.TargetGlasses, next = _water.Glasses + 1;
+            Notify(new IslandNotice("water", "Su vakti · bir bardak iç",
+                $"Bugün {_water.Glasses}/{target} bardak · içince bardağa tıkla",
+                null, WaterIcon, WaterColors, () => Expand(), IntPtr.Zero,
+                Drink: () => Notify(new IslandNotice("water-log", "Afiyet olsun", $"Bugün {next}/{target} bardak (deneme, sayılmadı)",
+                    null, WaterIcon, WaterColors, () => { }, IntPtr.Zero))));
+            _settings.ShowNotificationText = saved;
+            shown++;
+        }
+
+        ShowOnce();
+        if (times <= 1) return;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(9) };
+        timer.Tick += (_, _) =>
+        {
+            if (shown >= times) timer.Stop();
+            else ShowOnce();
+        };
+        timer.Start();
+    }
 
     static string AppName(string id) =>
         id == "water" ? "Su hatırlatması" : NotificationApp.All.FirstOrDefault(a => a.Id == id)?.Name ?? id;
@@ -908,12 +1016,14 @@ public partial class MainWindow : Window
         }
 
         _currentNotice = notice;
-        Toast.Show(notice.Title, notice.Body, notice.Avatar, notice.Icon);
+        Toast.Show(notice.Title, notice.Body, notice.Avatar, notice.Icon, glass: notice.Drink != null);
+        Toast.IsHitTestVisible = true; // bardak gibi düğmeler tıklanabilsin; diğer tıklamalar adaya geçer
         SetGlowColors(notice.Colors);
         _noticeTimer.Stop();
-        _noticeTimer.Interval = TimeSpan.FromSeconds(notice.AppId == "git-commit" ? 3.5 : 5);
+        _noticeTimer.Interval = TimeSpan.FromSeconds(notice.AppId switch { "git-commit" => 3.5, "water-log" => 2.5, _ => 5 });
         _noticeTimer.Start();
         PulseGlow(notice.AppId);
+        UpdateWaterFlow(notice.AppId);
 
         if (_notifying)
         {
@@ -954,6 +1064,7 @@ public partial class MainWindow : Window
         PulseGlow(notice.AppId);
         Animate(GlowLayer, OpacityProperty, 1, 260);
         StartGlowFlow(notice.Colors);
+        UpdateWaterFlow(notice.AppId);
         _noticeTimer.Stop();
         _noticeTimer.Interval = TimeSpan.FromSeconds(3);
         _noticeTimer.Start();
@@ -984,6 +1095,8 @@ public partial class MainWindow : Window
         if (!_notifying) return;
         _notifying = false;
         _currentNotice = null;
+        Toast.IsHitTestVisible = false;
+        Toast.StopWaves();
 
         Animate(Toast, OpacityProperty, 0, 120);
         MorphToCollapsed(320);
@@ -1022,6 +1135,7 @@ public partial class MainWindow : Window
 
     void StopGlowFlow()
     {
+        StopWaterFlow();
         GlowRotation.BeginAnimation(RotateTransform.AngleProperty, null);
         GlowEffect.BeginAnimation(DropShadowEffect.ColorProperty, null);
     }

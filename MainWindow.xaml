@@ -365,5 +365,32 @@
                 <DropShadowEffect x:Name="GlowEffect" Color="#FFE01E5A" ShadowDepth="0" BlurRadius="12" Opacity="0.9"/>
             </Border.Effect>
         </Border>
+
+        <!-- Su hatırlatması: kapsülün kenarında akan su. Sol üstten iner, alttan dolaşıp sağdan çıkar;
+             üstünde damlacıklar akar, içinde parlak bir dalga kayar. Sadece hatırlatma sırasında çizilir. -->
+        <Canvas x:Name="WaterFlowLayer" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False"
+                Width="{Binding ActualWidth, ElementName=Island}" Height="{Binding ActualHeight, ElementName=Island}"
+                Opacity="0" Visibility="Collapsed">
+            <Path x:Name="WaterStream" StrokeThickness="3" StrokeLineJoin="Round">
+                <Path.Stroke>
+                    <LinearGradientBrush SpreadMethod="Repeat" StartPoint="0,0" EndPoint="0.35,0.35">
+                        <LinearGradientBrush.RelativeTransform>
+                            <TranslateTransform x:Name="WaterShimmer"/>
+                        </LinearGradientBrush.RelativeTransform>
+                        <GradientStop Color="#FF0277BD" Offset="0"/>
+                        <GradientStop Color="#FF29B6F6" Offset="0.35"/>
+                        <GradientStop Color="#FFE1F5FE" Offset="0.5"/>
+                        <GradientStop Color="#FF29B6F6" Offset="0.65"/>
+                        <GradientStop Color="#FF0277BD" Offset="1"/>
+                    </LinearGradientBrush>
+                </Path.Stroke>
+                <Path.Effect>
+                    <DropShadowEffect Color="#FF29B6F6" ShadowDepth="0" BlurRadius="14" Opacity="0.95"/>
+                </Path.Effect>
+            </Path>
+            <!-- Damla, kısa su çizgisi ve aralar düzensiz: noktalı kenarlık gibi değil, akan su gibi görünsün -->
+            <Path x:Name="WaterDrops" Stroke="#E6E1F5FE" StrokeThickness="2.6" StrokeDashArray="0 2.2 0 3.6 1.4 2.8"
+                  StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        </Canvas>
     </Grid>
 </Window>

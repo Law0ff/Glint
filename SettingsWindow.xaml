@@ -238,7 +238,7 @@
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="water" Click="Toggle_Click">
                         <StackPanel>
                             <TextBlock Text="Su içmeyi hatırlat (09:00–18:00)"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Kapsül mavi halkalı bir balona dönüşür; içince balona tıkla, bardak sayılır. Hedefe ulaşınca hatırlatmaz."/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Kapsülün kenarında su akar ve balon açılır; içince balondaki bardağa tıkla, bardak sayılır. Hedefe ulaşınca hatırlatmaz."/>
                         </StackPanel>
                     </CheckBox>
                     <Grid Margin="0,4,0,8">

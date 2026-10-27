@@ -25,7 +25,55 @@
             <TextBlock x:Name="BodyText" FontSize="12" Margin="0,2,0,0" Foreground="#D9F5F5F7" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
 
-        <TextBlock Grid.Column="2" Text="şimdi" FontSize="11" VerticalAlignment="Center"
+        <TextBlock x:Name="TimeText" Grid.Column="2" Text="şimdi" FontSize="11" VerticalAlignment="Center"
                    Foreground="{StaticResource SubtleTextBrush}"/>
+
+        <!-- Su hatırlatması: tıklayınca bardak dolar ve "içtim" sayılır -->
+        <Button x:Name="GlassButton" Grid.Column="2" Width="42" Height="50" Margin="0,0,-6,0" Visibility="Collapsed"
+                Cursor="Hand" Focusable="False" Click="Glass_Click" ToolTip="İçtim">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="12" RenderTransformOrigin="0.5,0.5">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#264FC3F7"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="0.9" ScaleY="0.9"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+
+            <Grid Width="22" Height="30">
+                <!-- Bardağın içi: dalgalı su, seviyesi koddan -->
+                <Canvas ClipToBounds="False">
+                    <Canvas.Clip>
+                        <PathGeometry Figures="M2.2,1 L4.9,28.2 L17.1,28.2 L19.8,1 Z"/>
+                    </Canvas.Clip>
+                    <Path x:Name="GlassWater" Canvas.Left="0" Canvas.Top="0"
+                          Data="M0,3 Q2.75,0 5.5,3 T11,3 T16.5,3 T22,3 T27.5,3 T33,3 T38.5,3 T44,3 L44,40 L0,40 Z">
+                        <Path.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#FF81D4FA" Offset="0"/>
+                                <GradientStop Color="#FF0288D1" Offset="0.6"/>
+                            </LinearGradientBrush>
+                        </Path.Fill>
+                        <Path.RenderTransform>
+                            <TranslateTransform x:Name="WaterOffset" Y="20"/>
+                        </Path.RenderTransform>
+                    </Path>
+                </Canvas>
+                <!-- Bardak -->
+                <Path Data="M1,1 L4,29 L18,29 L21,1" Stroke="#EAF5F5F7" StrokeThickness="1.6"
+                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Grid>
+        </Button>
     </Grid>
 </UserControl>
