@@ -46,6 +46,7 @@ Inspired by [CoolDock](https://cooldock.app/) for macOS. Built with C# / WPF on 
 - **Hide message text:** one click on the bell in the panel and no balloon opens — nobody can read your messages over your shoulder or on a screen share. The pill just glows in the app's colors.
 
 **Quality of life**
+- **Stays out of your way:** clicks pass through the closed pill, so browser tabs under it stay clickable and draggable. Rest the mouse on the pill for a moment to open it; just passing over doesn't. The mouse wheel over the pill still changes the volume.
 - Hides itself in fullscreen games and videos · multi-monitor (pick the screen) · optional "reserve space" so maximized windows start below the pill · settings window · tray icon · start with Windows.
 - **Lightweight:** idle it uses well under 1% of a single CPU core, about 2% while music is playing. The panel isn't drawn at all while it's closed, and background checks are tiny (the notification check takes under a millisecond).
 
@@ -140,6 +141,7 @@ bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan 
 - **Odak modu:** Pomodoro odak süresinde bildirimler susar, bitince özet gelir.
 - **Su hatırlatıcı:** günlük ihtiyaç kilondan hesaplanır (kilo başına 33 ml), 250 ml'lik bardaklara bölünür ve hatırlatmalar 09:00–18:00 arasına eşit yayılır. Kapsülün kenarında su akar; içince balondaki bardağa tıkla, paneldeki kart günün ilerlemesini gösterir.
 - **Mesajları gizle:** paneldeki zile bir tık; balon açılmaz, mesajların ekranda (ekran paylaşımında bile) görünmez. Kapsül sadece uygulamanın renklerinde parlar.
+- **Yolunu kesmez:** kapalı kapsül tıklamaları engellemez; altındaki tarayıcı sekmelerine tıklayıp sürükleyebilirsin. Açmak için fareyi üstünde bir an beklet, üzerinden geçerken açılmaz. Tekerlekle ses ayarı yine çalışır.
 - **Diğer:** ses göstergesi ve kapsülde tekerlekle ses ayarı · tam ekran oyun/videoda gizlenme · çoklu monitör · ekranın üstünden yer ayırma · ayarlar penceresi · Windows ile başlatma.
 - **Hafif:** boşta tek bir işlemci çekirdeğinin %1'inden çok daha azını, müzik çalarken %2 civarını kullanır. Panel kapalıyken hiç çizilmez; arka plan kontrolleri çok küçüktür (bildirim kontrolü bir milisaniyeden kısa sürer).
 

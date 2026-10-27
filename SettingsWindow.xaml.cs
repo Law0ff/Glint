@@ -119,6 +119,7 @@ public partial class SettingsWindow : Window
                 "volume-osd" => _settings.VolumeOsd,
                 "wheel" => _settings.WheelVolume,
                 "startup" => StartupService.IsEnabled,
+                "click-through" => _settings.ClickThroughPill,
                 "reserve" => _settings.ReserveSpace,
                 "audio-device" => _settings.AudioDeviceNotifications,
                 "shelf-screenshots" => _settings.ShelfScreenshots,
@@ -206,6 +207,7 @@ public partial class SettingsWindow : Window
                 case "fullscreen": _settings.HideInFullscreen = on; break;
                 case "volume-osd": _settings.VolumeOsd = on; break;
                 case "wheel": _settings.WheelVolume = on; break;
+                case "click-through": _settings.ClickThroughPill = on; break;
                 case "reserve": _settings.ReserveSpace = on; break;
                 case "audio-device": _settings.AudioDeviceNotifications = on; break;
                 case "shelf-screenshots": _settings.ShelfScreenshots = on; break;

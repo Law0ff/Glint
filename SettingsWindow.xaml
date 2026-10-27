@@ -85,6 +85,12 @@
                     <Border Style="{StaticResource Divider}" Margin="0,12,0,10"/>
                     <TextBlock Text="Kapsülün durduğu ekran"/>
                     <WrapPanel x:Name="ScreenButtons" Margin="0,8,0,4"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Tag="click-through" Click="Toggle_Click">
+                        <StackPanel>
+                            <TextBlock Text="Kapalı kapsül tıklamayı engellemesin"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Altındaki tarayıcı sekmelerine tıklayabilir, sürükleyebilirsin. Açmak için fareyi kapsülün üstünde bir an beklet; üzerinden geçerken açılmaz."/>
+                        </StackPanel>
+                    </CheckBox>
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="reserve" Click="Toggle_Click">
                         <StackPanel>
                             <TextBlock Text="Ekranın üstünden yer ayır"/>

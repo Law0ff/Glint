@@ -50,6 +50,12 @@ public sealed class AppSettings
     /// <summary>Kapsülün durduğu ekran (Screen.DeviceName). Boşsa ana ekran.</summary>
     public string? ScreenDeviceName { get; set; }
 
+    /// <summary>
+    /// Kapalı kapsül tıklamaları engellemesin (altındaki tarayıcı sekmesine tıklanabilir); kapsül fare üzerinde
+    /// bir an durunca açılır.
+    /// </summary>
+    public bool ClickThroughPill { get; set; } = true;
+
     /// <summary>Ekranın üstünden kapsül kadar yer ayır (büyütülmüş pencereler altında başlar).</summary>
     public bool ReserveSpace { get; set; }
 

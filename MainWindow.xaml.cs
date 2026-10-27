@@ -102,7 +102,7 @@ public partial class MainWindow : Window
     Color _collapsedColor = IslandColor;
 
     readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-    readonly DispatcherTimer _expandDelay = new() { Interval = TimeSpan.FromMilliseconds(40) };
+    readonly DispatcherTimer _intentWatch = new() { Interval = TimeSpan.FromMilliseconds(50) };
     readonly DispatcherTimer _hoverWatch = new() { Interval = TimeSpan.FromMilliseconds(180) };
     readonly DispatcherTimer _shellWatch = new() { Interval = TimeSpan.FromSeconds(1.5) };
     readonly DispatcherTimer _noticeTimer = new();
@@ -177,11 +177,7 @@ public partial class MainWindow : Window
         _screenshots.Captured += OnScreenshotCaptured;
 
         _clockTimer.Tick += (_, _) => OnClockTick();
-        _expandDelay.Tick += (_, _) =>
-        {
-            _expandDelay.Stop();
-            if (!_notifying && IsCursorOverIsland()) Expand();
-        };
+        _intentWatch.Tick += (_, _) => OnIntentWatch();
         _hoverWatch.Tick += (_, _) => OnHoverWatch();
         _shellWatch.Tick += (_, _) => OnShellWatch();
         _noticeTimer.Tick += (_, _) => DismissNotice();
@@ -215,6 +211,7 @@ public partial class MainWindow : Window
         Native.SetWindowLongPtr(_hwnd, Native.GWL_EXSTYLE,
             new IntPtr(exStyle | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE));
         PositionWindow();
+        UpdateClickThrough();
     }
 
     async void OnLoaded(object sender, RoutedEventArgs e)
@@ -223,6 +220,7 @@ public partial class MainWindow : Window
         OnClockTick();
         _clockTimer.Start();
         _shellWatch.Start();
+        _intentWatch.Start();
         OnShellWatch(); // tam ekran video/oyun açıksa açılış animasyonu onun üstünde oynamasın
         _audio.Start();
         _claudeEvents.Start();
@@ -357,6 +355,7 @@ public partial class MainWindow : Window
     {
         ApplyIslandOpacity(_settings.IslandOpacity);
         UpdateNotifyButton();
+        UpdateClickThrough();
         _water.NotifyChanged(); // kilo değişmiş olabilir: hedef yeniden hesaplanır
         _pomodoro.SetDurations(_settings.FocusMinutes, _settings.BreakMinutes);
         _weather.Refresh(TimeSpan.Zero, _settings.WeatherCity);
@@ -542,7 +541,6 @@ public partial class MainWindow : Window
 
     void Expand(double peekSeconds = 0)
     {
-        _expandDelay.Stop();
         if (_hiddenForFullscreen) return;
         if (peekSeconds > 0) _peekUntilUtc = DateTime.UtcNow.AddSeconds(peekSeconds);
         if (_expanded) return;
@@ -592,6 +590,7 @@ public partial class MainWindow : Window
 
         UpdateEqualizer();
         _hoverWatch.Start();
+        UpdateClickThrough();
     }
 
     void Collapse()
@@ -600,6 +599,7 @@ public partial class MainWindow : Window
 
         _expanded = false;
         _hoverWatch.Stop();
+        UpdateClickThrough();
         NoteCard.EndEditing(restoreFocus: true);
         ExpandedContent.IsHitTestVisible = false;
         DropOverlay.Visibility = Visibility.Collapsed;
@@ -671,6 +671,140 @@ public partial class MainWindow : Window
             && cursor.Y >= topLeft.Y - margin && cursor.Y <= bottomRight.Y + margin;
     }
 
+    // ---------------------------------------------------------------- kapalı kapsül: tıklamaları geçir, niyetle aç
+
+    const int HoverIntentMs = 330, DragIntentMs = 200;
+    const int RestRadiusPx = 6;
+    bool _clickThrough, _overPill, _buttonWasDown, _clickedUnderPill, _draggedIntoPill;
+    int _intentTicks;
+    DateTime _restSinceUtc;
+    Native.POINT _restAnchor;
+    Rect _pillScreenRect;
+    IntPtr _wheelHook;
+    Native.LowLevelMouseProc? _wheelHookProc;
+
+    /// <summary>
+    /// Kapalı kapsül tıklamaları engellemesin: altındaki tarayıcı sekmesine tıklanabilir, sürüklenebilir.
+    /// Panel ve bildirim balonu tıklanabilir kalır; kapsül fare üzerinde bir an durunca açılır (OnIntentWatch).
+    /// </summary>
+    void UpdateClickThrough()
+    {
+        bool through = _settings.ClickThroughPill && !_expanded && !_notifying;
+        if (_hwnd == IntPtr.Zero || through == _clickThrough) return;
+        _clickThrough = through;
+        long style = Native.GetWindowLongPtr(_hwnd, Native.GWL_EXSTYLE).ToInt64();
+        long updated = through ? style | Native.WS_EX_TRANSPARENT : style & ~Native.WS_EX_TRANSPARENT;
+        if (updated != style) Native.SetWindowLongPtr(_hwnd, Native.GWL_EXSTYLE, new IntPtr(updated));
+        if (!through) UninstallWheelHook();
+    }
+
+    /// <summary>
+    /// Kapsülü açma niyeti: fare kapsülün üzerinde ~1/3 sn kıpırdamadan durunca açılır, üzerinden geçerken açılmaz.
+    /// Kapsülün altındaki bir şeye tıklandıysa fare oradan çıkana kadar açılmaz; dosya sürüklenirken daha çabuk açılır.
+    /// </summary>
+    void OnIntentWatch()
+    {
+        if (_expanded || _notifying || _hiddenForFullscreen || !Native.GetCursorPos(out var cursor))
+        {
+            LeavePill();
+            return;
+        }
+
+        // Ucuz ön eleme: imleç kapsülün çevresinde değilse (çoğu zaman) WPF koordinat hesabına hiç girme.
+        // Kapsülün ekrandaki yeri saniyede bir tazelenir (ses göstergesi, ekran değişimi).
+        if (++_intentTicks % 10 == 0 || _pillScreenRect.IsEmpty) UpdatePillScreenRect();
+        if (_pillScreenRect.IsEmpty) return;
+
+        // Fare uzaktayken seyrek bak (saniyede 5), yaklaşınca sık (saniyede 20)
+        bool near = cursor.X > _pillScreenRect.Left - 150 && cursor.X < _pillScreenRect.Right + 150
+                    && cursor.Y < _pillScreenRect.Bottom + 150;
+        var interval = TimeSpan.FromMilliseconds(near ? 50 : 200);
+        if (_intentWatch.Interval != interval) _intentWatch.Interval = interval;
+
+        if (cursor.X < _pillScreenRect.Left - 24 || cursor.X > _pillScreenRect.Right + 24
+            || cursor.Y > _pillScreenRect.Bottom + 24 || !IsCursorOverIsland())
+        {
+            LeavePill();
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        bool buttonDown = (Native.GetAsyncKeyState(Native.VK_LBUTTON) & 0x8000) != 0;
+        UpdatePillScreenRect();
+        if (!_overPill)
+        {
+            _overPill = true;
+            _clickedUnderPill = false;
+            _draggedIntoPill = buttonDown; // tuş basılı geldiyse dosya/sekme sürükleniyor
+            _restAnchor = cursor;
+            _restSinceUtc = now;
+            InstallWheelHook();
+        }
+        else if (buttonDown && !_buttonWasDown)
+        {
+            _clickedUnderPill = true; // kapsülün altındaki sekmeye tıklıyor: açma
+        }
+        _buttonWasDown = buttonDown;
+
+        if (Math.Abs(cursor.X - _restAnchor.X) > RestRadiusPx || Math.Abs(cursor.Y - _restAnchor.Y) > RestRadiusPx)
+        {
+            _restAnchor = cursor; // hâlâ hareket ediyor
+            _restSinceUtc = now;
+            return;
+        }
+        if (_clickedUnderPill || (buttonDown && !_draggedIntoPill)) return;
+        int wait = _draggedIntoPill && buttonDown ? DragIntentMs : HoverIntentMs;
+        if ((now - _restSinceUtc).TotalMilliseconds >= wait) Expand();
+    }
+
+    void LeavePill()
+    {
+        if (!_overPill) return;
+        _overPill = false;
+        UninstallWheelHook();
+    }
+
+    void UpdatePillScreenRect()
+    {
+        if (PresentationSource.FromVisual(Island) == null) return;
+        var topLeft = Island.PointToScreen(new Point(0, 0));
+        var bottomRight = Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight));
+        _pillScreenRect = new Rect(topLeft, bottomRight);
+    }
+
+    /// <summary>
+    /// Tıklamaları geçiren kapsülün üzerinde tekerlekle ses ayarı: fare kapsülün üzerindeyken kısa süreliğine
+    /// sadece tekerlek olaylarını yakalar (alttaki sayfa kaymasın), fare çıkınca kanca kaldırılır.
+    /// </summary>
+    void InstallWheelHook()
+    {
+        if (_wheelHook != IntPtr.Zero || !_clickThrough || !_settings.WheelVolume) return;
+        _wheelHookProc ??= WheelHookProc; // temsilci çöp toplayıcıya gitmesin
+        _wheelHook = Native.SetWindowsHookEx(Native.WH_MOUSE_LL, _wheelHookProc, Native.GetModuleHandle(null), 0);
+    }
+
+    void UninstallWheelHook()
+    {
+        if (_wheelHook == IntPtr.Zero) return;
+        Native.UnhookWindowsHookEx(_wheelHook);
+        _wheelHook = IntPtr.Zero;
+    }
+
+    IntPtr WheelHookProc(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && wParam == (IntPtr)Native.WM_MOUSEWHEEL && _clickThrough && !_expanded)
+        {
+            var info = System.Runtime.InteropServices.Marshal.PtrToStructure<Native.MSLLHOOKSTRUCT>(lParam);
+            if (_pillScreenRect.Contains(info.pt.X, info.pt.Y))
+            {
+                int delta = (short)(info.mouseData >> 16);
+                Dispatcher.BeginInvoke(() => _audio.StepVolume(delta / 120));
+                return (IntPtr)1;
+            }
+        }
+        return Native.CallNextHookEx(_wheelHook, nCode, wParam, lParam);
+    }
+
     void OnHoverWatch()
     {
         if (_menuOpen || _dragging || NoteCard.IsEditing || VolumeBar.IsDragging || DateTime.UtcNow < _peekUntilUtc)
@@ -691,12 +825,11 @@ public partial class MainWindow : Window
             _noticeTimer.Stop();
             return;
         }
-        if (!_expanded) _expandDelay.Start();
+        // Açılma OnIntentWatch'ta: fare kapsülün üzerinde bir an durunca (üzerinden geçerken değil)
     }
 
     void Island_MouseLeave(object sender, MouseEventArgs e)
     {
-        _expandDelay.Stop();
         if (_notifying)
         {
             _noticeTimer.Interval = TimeSpan.FromSeconds(2.5);
@@ -1040,6 +1173,7 @@ public partial class MainWindow : Window
             Animate(VolumeOsd, OpacityProperty, 0, 80);
         }
         _notifying = true;
+        UpdateClickThrough(); // balon tıklanabilir (bardak, uygulamayı açma)
 
         Morph(NotifyWidth, NotifyHeight, NotifyRadius, 420, new QuarticEase { EasingMode = EasingMode.EaseOut });
         LeaveCollapsedLook();
@@ -1095,6 +1229,7 @@ public partial class MainWindow : Window
         if (!_notifying) return;
         _notifying = false;
         _currentNotice = null;
+        UpdateClickThrough();
         Toast.IsHitTestVisible = false;
         Toast.StopWaves();
 
