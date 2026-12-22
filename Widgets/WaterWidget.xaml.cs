@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Glint.Services;
 
 namespace Glint.Widgets;
@@ -38,6 +39,11 @@ public partial class WaterWidget : UserControl
         CountText.Text = $"{glasses}/{target} bardak";
         Fill.Width = Track.ActualWidth * Math.Clamp(glasses / (double)target, 0, 1);
 
+        bool on = _water.Enabled;
+        BellButton.Content = on ? "" : ""; // zil / üstü çizili zil
+        BellButton.Foreground = (Brush)FindResource(on ? "SubtleTextBrush" : "RecordBrush");
+        BellButton.ToolTip = on ? "Su hatırlatmalarını kapat" : "Su hatırlatmalarını aç";
+
         var now = DateTime.Now;
         var next = _water.NextReminder(now);
         NextText.Text = glasses >= target ? "Hedef tamam"
@@ -46,6 +52,16 @@ public partial class WaterWidget : UserControl
     }
 
     static string Liters(int ml) => (ml / 1000.0).ToString("0.0", Turkish);
+
+    /// <summary>Zil düğmesiyle hatırlatmalar açıldı/kapandı (açık ayarlar penceresi güncellensin).</summary>
+    public event Action<bool>? RemindersToggled;
+
+    void Bell_Click(object sender, RoutedEventArgs e)
+    {
+        if (_water == null) return;
+        _water.SetEnabled(!_water.Enabled);
+        RemindersToggled?.Invoke(_water.Enabled);
+    }
 
     void Add_Click(object sender, RoutedEventArgs e) => _water?.AddGlass(1);
     void Remove_Click(object sender, RoutedEventArgs e) => _water?.AddGlass(-1);

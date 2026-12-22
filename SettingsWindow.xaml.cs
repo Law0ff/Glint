@@ -127,6 +127,7 @@ public partial class SettingsWindow : Window
                 "git-effects" => _settings.GitEffects,
                 "git-incoming" => _settings.GitIncoming,
                 "water" => _settings.WaterReminders,
+                "stay-active" => _settings.StayActive,
                 _ => box.IsChecked,
             };
         }
@@ -215,6 +216,7 @@ public partial class SettingsWindow : Window
                 case "git-effects": _settings.GitEffects = on; break;
                 case "git-incoming": _settings.GitIncoming = on; break;
                 case "water": _settings.WaterReminders = on; break;
+                case "stay-active": _settings.StayActive = on; break;
                 case "startup": StartupService.SetEnabled(on); return;
             }
         }

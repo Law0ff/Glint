@@ -95,6 +95,18 @@ public partial class App : Application
         var settings = menu.Items.Add("Ayarlar…", null, (_, _) => ShowSettings());
         settings.Font = new Drawing.Font(settings.Font, Drawing.FontStyle.Bold);
         menu.Items.Add(new Forms.ToolStripSeparator());
+        var stayActive = new Forms.ToolStripMenuItem("Çevrimiçi kal (Slack, Teams, Discord)");
+        stayActive.Click += (_, _) => _window?.SetStayActive(!_window.StayActiveOn);
+        var water = new Forms.ToolStripMenuItem("Su hatırlatmaları");
+        water.Click += (_, _) => _window?.SetWaterReminders(!_window.WaterRemindersOn);
+        menu.Items.Add(stayActive);
+        menu.Items.Add(water);
+        menu.Opening += (_, _) =>
+        {
+            stayActive.Checked = _window?.StayActiveOn == true;
+            water.Checked = _window?.WaterRemindersOn == true;
+        };
+        menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Ayarlar klasörünü aç", null, (_, _) => OpenSettingsFolder());
         menu.Items.Add("Ayarları yeniden yükle", null, (_, _) => _window?.ReloadSettings());
         menu.Items.Add(new Forms.ToolStripSeparator());

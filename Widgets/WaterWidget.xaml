@@ -15,8 +15,13 @@
                       Fill="{StaticResource WaterBrush}" Width="9" Height="12" Stretch="Uniform" VerticalAlignment="Center"/>
                 <TextBlock Text="Su" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
-            <TextBlock x:Name="CountText" FontSize="10.5" Foreground="{StaticResource SubtleTextBrush}"
-                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock x:Name="CountText" FontSize="10.5" Foreground="{StaticResource SubtleTextBrush}"
+                           VerticalAlignment="Center" Margin="0,0,2,0"/>
+                <!-- Hatırlatmaları aç/kapa; satırı büyütmesin diye taşar -->
+                <Button x:Name="BellButton" Style="{StaticResource IconButton}" Width="22" Height="22" FontSize="11"
+                        Margin="0,-4,0,-4" Click="Bell_Click"/>
+            </StackPanel>
 
             <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="AmountText" Text="0,0" FontSize="19" FontWeight="SemiBold"/>

@@ -42,7 +42,7 @@ Inspired by [CoolDock](https://cooldock.app/) for macOS. Built with C# / WPF on 
 - **Git / GitHub:** a celebration effect when you commit or push (any repo, any tool), and a balloon when someone pushes new commits to the branch you're working on.
 - **Audio devices:** headphones/speakers connected, with Bluetooth battery level.
 - **Focus mode:** during a Pomodoro focus session app notifications are held back and summarized when it ends.
-- **Water reminder:** your daily goal is calculated from your weight (33 ml per kg) and split into 250 ml glasses, with reminders spread evenly between 09:00 and 18:00. Water flows around the pill; click the glass in the balloon when you drink, and the panel card shows today's progress.
+- **Water reminder:** your daily goal is calculated from your weight (33 ml per kg) and split into 250 ml glasses, with reminders spread evenly between 09:00 and 18:00. Water flows around the pill; click the glass in the balloon when you drink, and the panel card shows today's progress. The bell on the card (or the tray menu) turns reminders off while tracking keeps working.
 - **Hide message text:** one click on the bell in the panel and no balloon opens — nobody can read your messages over your shoulder or on a screen share. The pill just glows in the app's colors.
 
 **Quality of life**
@@ -139,7 +139,7 @@ bildirim balonuna dönüşür. macOS'taki [CoolDock](https://cooldock.app/)'tan 
 - **Panel:** sürükle-bırakla uygulama/klasör ekleme ve sıralama · dosya **rafı** (ekran görüntüleri otomatik rafa düşer, balon sürüklenebilir) · saat ve hava durumu · Claude ve ChatGPT/Codex kullanım limitleri · ilerleme çubuklu müzik kartı · Pomodoro · son Slack mesajı · hızlı not · panelin yanında dikey ses çubuğu.
 - **Bildirimler:** Slack, WhatsApp, Discord, Teams, Telegram, Mail (masaüstü ve web sürümleri) · bilgisayardaki tüm Claude Code oturumları (terminal ve VS Code) · commit/push efekti ve çalıştığın repoya GitHub'dan gelen commit'ler · kulaklık bağlanınca (Bluetooth pil yüzdesiyle).
 - **Odak modu:** Pomodoro odak süresinde bildirimler susar, bitince özet gelir.
-- **Su hatırlatıcı:** günlük ihtiyaç kilondan hesaplanır (kilo başına 33 ml), 250 ml'lik bardaklara bölünür ve hatırlatmalar 09:00–18:00 arasına eşit yayılır. Kapsülün kenarında su akar; içince balondaki bardağa tıkla, paneldeki kart günün ilerlemesini gösterir.
+- **Su hatırlatıcı:** günlük ihtiyaç kilondan hesaplanır (kilo başına 33 ml), 250 ml'lik bardaklara bölünür ve hatırlatmalar 09:00–18:00 arasına eşit yayılır. Kapsülün kenarında su akar; içince balondaki bardağa tıkla, paneldeki kart günün ilerlemesini gösterir. Karttaki zil (veya tepsi menüsü) hatırlatmaları kapatır, takip devam eder.
 - **Mesajları gizle:** paneldeki zile bir tık; balon açılmaz, mesajların ekranda (ekran paylaşımında bile) görünmez. Kapsül sadece uygulamanın renklerinde parlar.
 - **Yolunu kesmez:** kapalı kapsül tıklamaları engellemez; altındaki tarayıcı sekmelerine tıklayıp sürükleyebilirsin. Açmak için fareyi üstünde bir an beklet, üzerinden geçerken açılmaz. Tekerlekle ses ayarı yine çalışır.
 - **Diğer:** ses göstergesi ve kapsülde tekerlekle ses ayarı · tam ekran oyun/videoda gizlenme · çoklu monitör · ekranın üstünden yer ayırma · ayarlar penceresi · Windows ile başlatma.

@@ -65,6 +65,9 @@ public sealed class AppSettings
     /// <summary>Çalışılan repoya GitHub'dan yeni commit gelince haber ver.</summary>
     public bool GitIncoming { get; set; } = true;
 
+    /// <summary>Çevrimiçi kal: Slack/Teams/Discord "uzakta"ya düşmesin (boştayken görünmez tuş, uyku engeli).</summary>
+    public bool StayActive { get; set; }
+
     /// <summary>Su içme hatırlatıcısı (09:00–18:00 arası).</summary>
     public bool WaterReminders { get; set; } = true;
 

@@ -237,6 +237,21 @@
                 </Grid>
             </Border>
 
+            <!-- ===== Çevrimiçi kal ===== -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="ÇEVRİMİÇİ KAL"/>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Tag="stay-active" Click="Toggle_Click">
+                        <StackPanel>
+                            <TextBlock Text="Slack, Teams ve Discord'da &quot;uzakta&quot;ya düşme"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Bilgisayara 1 dakika dokunulmazsa Glint görünmez bir tuşa (F15) basar; uygulamalar seni bilgisayar başında sanar. Sen kullanırken bir şey göndermez. Paneldeki yeşil nokta düğmesi ve tepsi menüsüyle de açılıp kapanır."/>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource DangerBrush}" Margin="0,2,0,0"
+                                       Text="Açıkken bilgisayar uykuya geçmez, ekran kendiliğinden kapanmaz ve kilitlenmez. Kalkarken Win+L ile kilitle."/>
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
             <!-- ===== Su ===== -->
             <TextBlock Style="{StaticResource SectionTitle}" Text="SU HATIRLATICI"/>
             <Border Style="{StaticResource Panel}">
@@ -244,7 +259,7 @@
                     <CheckBox Style="{StaticResource ToggleSwitch}" Tag="water" Click="Toggle_Click">
                         <StackPanel>
                             <TextBlock Text="Su içmeyi hatırlat (09:00–18:00)"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Kapsülün kenarında su akar ve balon açılır; içince balondaki bardağa tıkla, bardak sayılır. Hedefe ulaşınca hatırlatmaz."/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Kapsülün kenarında su akar ve balon açılır; içince balondaki bardağa tıkla, bardak sayılır. Hedefe ulaşınca hatırlatmaz. Paneldeki su kartının zil düğmesi ve tepsi menüsüyle de kapatılır; kapalıyken su takibi devam eder."/>
                         </StackPanel>
                     </CheckBox>
                     <Grid Margin="0,4,0,8">

@@ -60,6 +60,16 @@ public sealed class WaterReminder
         Changed?.Invoke();
     }
 
+    /// <summary>Hatırlatmaları aç/kapa (su takibi çalışmaya devam eder).</summary>
+    public void SetEnabled(bool on)
+    {
+        var settings = _settings();
+        if (settings.WaterReminders == on) return;
+        settings.WaterReminders = on;
+        SettingsService.Save(settings);
+        Changed?.Invoke();
+    }
+
     /// <summary>Hedef veya ayar değişti (ör. kilo): kartlar yeniden çizilsin.</summary>
     public void NotifyChanged() => Changed?.Invoke();
 

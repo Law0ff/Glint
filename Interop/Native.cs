@@ -300,6 +300,33 @@ internal static class Native
         return new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = key, dwFlags = flags } } };
     }
 
+    // Çevrimiçi kal: son girdiden beri geçen süre, görünmez tuş ve uykuyu engelleme
+    public const ushort VK_F15 = 0x7E; // klavyelerde yok, uygulamalar tepki vermez (Caffeine de bunu kullanır)
+    public const uint ES_CONTINUOUS = 0x80000000;
+    public const uint ES_SYSTEM_REQUIRED = 0x00000001;
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct LASTINPUTINFO
+    {
+        public uint cbSize;
+        public uint dwTime;
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+
+    [DllImport("kernel32.dll")]
+    public static extern uint SetThreadExecutionState(uint flags);
+
+    /// <summary>Klavye veya fareye en son dokunulduğundan beri geçen süre (tüm sistem için).</summary>
+    public static TimeSpan IdleTime()
+    {
+        var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
+        if (!GetLastInputInfo(ref info)) return TimeSpan.Zero;
+        return TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - info.dwTime)); // 49 günde bir taşar
+    }
+
     // Tam ekran algılama (QUNS_BUSY = 2, QUNS_RUNNING_D3D_FULL_SCREEN = 3)
     [DllImport("shell32.dll")]
     public static extern int SHQueryUserNotificationState(out int state);

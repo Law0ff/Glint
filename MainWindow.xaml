@@ -128,6 +128,16 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Button>
+                            <!-- Çevrimiçi kal: Slack'teki durum noktası gibi (dolu yeşil = aktif, boş halka = uzakta) -->
+                            <Button x:Name="StayActiveButton" Style="{StaticResource AppButton}" Click="StayActive_Click"
+                                    MouseEnter="Action_MouseEnter" MouseLeave="App_MouseLeave">
+                                <Border Width="36" Height="36" CornerRadius="10" Background="#1FFFFFFF">
+                                    <Grid Width="13" Height="13">
+                                        <Ellipse x:Name="StayActiveRing" Stroke="{StaticResource SubtleTextBrush}" StrokeThickness="1.6"/>
+                                        <Ellipse x:Name="StayActiveDot" Fill="{StaticResource OnlineBrush}" Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+                            </Button>
                             <Border Width="1" Height="28" Background="#26FFFFFF" Margin="6,0,0,0"/>
                         </StackPanel>
 

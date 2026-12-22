@@ -81,6 +81,7 @@ public partial class MainWindow : Window
     readonly MediaService _media;
     readonly PomodoroTimer _pomodoro;
     readonly WaterReminder _water;
+    readonly StayActive _stayActive = new();
     readonly DateTime _startedUtc = DateTime.UtcNow;
     readonly AudioService _audio;
     readonly ClaudeEventService _claudeEvents;
@@ -152,6 +153,11 @@ public partial class MainWindow : Window
         MediaCard.Attach(_media);
         PomodoroCard.Attach(_pomodoro);
         WaterCard.Attach(_water);
+        WaterCard.RemindersToggled += on =>
+        {
+            Caption.Text = on ? "Su hatırlatmaları açık" : "Su hatırlatmaları kapalı (takip devam ediyor)";
+            ((App)Application.Current).RefreshSettingsWindow();
+        };
         ClaudeCard.Attach(_claude);
         ChatGptCard.Attach(_codex);
         SlackCard.Attach(_notifications);
@@ -231,6 +237,8 @@ public partial class MainWindow : Window
         UpdateMini();
         UpdateMicButton();
         UpdateNotifyButton();
+        _stayActive.SetEnabled(_settings.StayActive);
+        UpdateStayActiveButton();
         VolumeBar.Render(animate: false);
         _claude.Refresh(TimeSpan.Zero);
         _codex.Refresh(TimeSpan.Zero);
@@ -356,6 +364,8 @@ public partial class MainWindow : Window
         ApplyIslandOpacity(_settings.IslandOpacity);
         UpdateNotifyButton();
         UpdateClickThrough();
+        _stayActive.SetEnabled(_settings.StayActive);
+        UpdateStayActiveButton();
         _water.NotifyChanged(); // kilo değişmiş olabilir: hedef yeniden hesaplanır
         _pomodoro.SetDurations(_settings.FocusMinutes, _settings.BreakMinutes);
         _weather.Refresh(TimeSpan.Zero, _settings.WeatherCity);
@@ -1417,6 +1427,45 @@ public partial class MainWindow : Window
         NotifyButton.Tag = on
             ? "Bildirim mesajlarını gizle (sadece renkli halka kalır)"
             : "Bildirim mesajlarını göster";
+    }
+
+    void StayActive_Click(object sender, RoutedEventArgs e)
+    {
+        SetStayActive(!_settings.StayActive);
+        Caption.Text = _settings.StayActive
+            ? "Çevrimiçi kal açık: Slack, Teams, Discord seni uzakta göstermez"
+            : "Çevrimiçi kal kapalı";
+    }
+
+    /// <summary>Çevrimiçi kal (panel düğmesi ve tepsi menüsü).</summary>
+    public bool StayActiveOn => _settings.StayActive;
+
+    public void SetStayActive(bool on)
+    {
+        _settings.StayActive = on;
+        SettingsService.Save(_settings);
+        _stayActive.SetEnabled(on);
+        UpdateStayActiveButton();
+        ((App)Application.Current).RefreshSettingsWindow();
+    }
+
+    void UpdateStayActiveButton()
+    {
+        bool on = _stayActive.Enabled;
+        StayActiveDot.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        StayActiveRing.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+        StayActiveButton.Tag = on
+            ? "Çevrimiçi kal açık · kapatmak için tıkla (açıkken bilgisayar kendiliğinden kilitlenmez)"
+            : "Çevrimiçi kal: Slack, Teams, Discord seni uzakta göstermesin";
+    }
+
+    /// <summary>Su hatırlatmaları (tepsi menüsü).</summary>
+    public bool WaterRemindersOn => _settings.WaterReminders;
+
+    public void SetWaterReminders(bool on)
+    {
+        _water.SetEnabled(on);
+        ((App)Application.Current).RefreshSettingsWindow();
     }
 
     void Mic_Click(object sender, RoutedEventArgs e) => _audio.ToggleMic();

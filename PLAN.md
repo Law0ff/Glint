@@ -40,6 +40,7 @@ Teknoloji: C# + WPF (.NET 9), ek NuGet paketi yok.
 - [x] Odak modu: Pomodoro odakta bildirimler susar, bitince özet
 - [x] Claude Code: tüm oturumlar otomatik (~/.claude/projects kayıtları), VS Code/Cursor penceresi eşleştirme
 - [x] GitHub: commit/push efekti (tüm repolar, reflog), çalışılan repoya gelen commit (ls-remote + fetch, ~3 dk; erişilemeyen repo 30 dk bekler)
+- [x] Su hatırlatıcısı: kartta zil ve tepsi menüsünden aç/kapa (takip devam eder)
 - [ ] Pano geçmişi widget'ı
 - [ ] Hızlı ayarlar: ses seviyesi, mikrofon sessize alma, Wi-Fi/Bluetooth kısayolları
 - [x] Gerçek .ico uygulama ikonu
